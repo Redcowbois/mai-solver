@@ -12,10 +12,11 @@ from evaluate_patterns import (
 from mai_solver.hand_solver import SolverConfig
 
 # Anchor weight_velocity = 1.0 to remove scale invariance.
-# Bounds for [weight_crossover, weight_jack, jack_window_ms]
+# Bounds for [weight_crossover, weight_jack, weight_side, jack_window_ms]
 PARAM_BOUNDS: list[tuple[float, float]] = [
     (0.0, 20.0),    # weight_crossover
     (0.0, 20.0),    # weight_jack
+    (0.0, 10.0),    # weight_side
     (115.0, 180.0), # jack_window (ms)
 ]
 
@@ -24,25 +25,32 @@ PARAM_BOUNDS: list[tuple[float, float]] = [
 class OptimizationResult:
     weight_crossover: float
     weight_jack: float
+    weight_side: float
     jack_window: float
     train_overall_acc: float
     train_macro_acc: float
 
 
-def make_config(weight_crossover: float, weight_jack: float, jack_window: float) -> SolverConfig:
+def make_config(
+    weight_crossover: float,
+    weight_jack: float,
+    weight_side: float,
+    jack_window: float,
+) -> SolverConfig:
     """Create a SolverConfig with weight_velocity anchored at 1.0."""
     cfg = default_config()
     cfg.weight_velocity = 1.0
     cfg.weight_crossover = float(weight_crossover)
     cfg.weight_jack = float(weight_jack)
+    cfg.weight_side = float(weight_side)
     cfg.jack_window = float(jack_window)
     return cfg
 
 
 def objective_loss(params: list[float], suite: list[EvalCase]) -> float:
     """Loss function for derivative-free optimization (macro-averaged error across families)."""
-    w_cross, w_jack, jack_win = params
-    cfg = make_config(w_cross, w_jack, jack_win)
+    w_cross, w_jack, w_side, jack_win = params
+    cfg = make_config(w_cross, w_jack, w_side, jack_win)
     _, per_family = evaluate_config(cfg, suite)
 
     if not per_family:
@@ -50,7 +58,7 @@ def objective_loss(params: list[float], suite: list[EvalCase]) -> float:
 
     macro_acc = sum(per_family.values()) / len(per_family)
     # Tiny regularization prefers moderate weights when accuracy ties on a plateau.
-    tie_breaker = 1e-5 * (w_cross**2 + w_jack**2)
+    tie_breaker = 1e-5 * (w_cross**2 + w_jack**2 + w_side**2)
     return (1.0 - macro_acc) + tie_breaker
 
 
@@ -71,14 +79,15 @@ def fit_weights(
         polish=False,
         tol=1e-4,
     )
-    w_cross, w_jack, jack_win = res.x
-    cfg = make_config(w_cross, w_jack, jack_win)
+    w_cross, w_jack, w_side, jack_win = res.x
+    cfg = make_config(w_cross, w_jack, w_side, jack_win)
     overall_acc, per_family = evaluate_config(cfg, train_suite)
     macro_acc = sum(per_family.values()) / len(per_family) if per_family else 0.0
 
     return OptimizationResult(
         weight_crossover=float(w_cross),
         weight_jack=float(w_jack),
+        weight_side=float(w_side),
         jack_window=float(jack_win),
         train_overall_acc=overall_acc,
         train_macro_acc=macro_acc,
@@ -105,7 +114,7 @@ def group_kfold_cv(
         val_cases = by_family[held_out]
 
         opt = fit_weights(train_cases, maxiter=maxiter, popsize=popsize, seed=seed + idx)
-        val_cfg = make_config(opt.weight_crossover, opt.weight_jack, opt.jack_window)
+        val_cfg = make_config(opt.weight_crossover, opt.weight_jack, opt.weight_side, opt.jack_window)
         val_acc, _ = evaluate_config(val_cfg, val_cases)
         val_scores.append(val_acc)
 
@@ -113,7 +122,8 @@ def group_kfold_cv(
             f"  Fold {idx + 1} (val={held_out:<24s}): "
             f"train_macro={opt.train_macro_acc * 100:5.1f}% | "
             f"val={val_acc * 100:5.1f}% | "
-            f"w_cross={opt.weight_crossover:5.2f}, w_jack={opt.weight_jack:5.2f}, jack_win={opt.jack_window:5.1f}ms"
+            f"w_cross={opt.weight_crossover:5.2f}, w_jack={opt.weight_jack:5.2f}, "
+            f"w_side={opt.weight_side:5.2f}, jack_win={opt.jack_window:5.1f}ms"
         )
 
     mean_val = sum(val_scores) / len(val_scores) if val_scores else 0.0
@@ -129,7 +139,8 @@ def main() -> None:
     base_macro = sum(base_per_fam.values()) / len(base_per_fam)
     print(
         f"Baseline (w_vel=1.0, w_cross={base_cfg.weight_crossover}, "
-        f"w_jack={base_cfg.weight_jack}, jack_win={base_cfg.jack_window}ms):"
+        f"w_jack={base_cfg.weight_jack}, w_side={base_cfg.weight_side}, "
+        f"jack_win={base_cfg.jack_window}ms):"
     )
     print(f"  Overall: {base_overall * 100:.2f}% | Macro: {base_macro * 100:.2f}%\n")
 
@@ -139,7 +150,7 @@ def main() -> None:
     # 3. Final fit on the full suite
     print("=== Final Optimization on Full Suite ===")
     best = fit_weights(suite, maxiter=40, popsize=12, seed=42)
-    best_cfg = make_config(best.weight_crossover, best.weight_jack, best.jack_window)
+    best_cfg = make_config(best.weight_crossover, best.weight_jack, best.weight_side, best.jack_window)
     best_overall, best_per_fam = evaluate_config(best_cfg, suite)
 
     print(
@@ -147,6 +158,7 @@ def main() -> None:
         f"  weight_velocity  = 1.0\n"
         f"  weight_crossover = {best.weight_crossover:.4f}\n"
         f"  weight_jack      = {best.weight_jack:.4f}\n"
+        f"  weight_side      = {best.weight_side:.4f}\n"
         f"  jack_window      = {best.jack_window:.2f} ms\n"
     )
     print("Per-family accuracy (Baseline -> Optimized):")

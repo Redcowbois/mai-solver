@@ -95,14 +95,23 @@ float jack_penalty(const TrellisNode& prev, const TrellisNode& curr, float prev_
   return config.weight_jack * jack * intensity;
 }
 
-// Aggregates movement transition cost, crossover penalty, and jack penalty into a total edge transition cost.
+// Penalizes hands reaching across the cabinet midline into the opposite hemisphere (x_L > 0 or x_R < 0).
+float side_penalty(const TrellisNode& curr, const SolverConfig& config) noexcept {
+  float left_over = std::max(0.0f, curr.left_hand_pos.first);
+  float right_over = std::max(0.0f, -curr.right_hand_pos.first);
+
+  return config.weight_side * (left_over * left_over + right_over * right_over);
+}
+
+// Aggregates movement transition cost, crossover penalty, jack penalty, and side penalty into a total edge cost.
 float compute_total_cost(const TrellisNode& prev, const TrellisNode& curr, float prev_t, float curr_t,
                          const SolverConfig& config) noexcept {
   float transition_c = transition_cost(prev, curr, prev_t, curr_t, config);
   float crossover_c = crossover_penalty(curr, config);
   float jack_c = jack_penalty(prev, curr, prev_t, curr_t, config);
+  float side_c = side_penalty(curr, config);
 
-  return transition_c + crossover_c + jack_c;
+  return transition_c + crossover_c + jack_c + side_c;
 }
 
 // Generates valid candidate TrellisNode states for the next chart event by branching notes across available hands.

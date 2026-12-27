@@ -45,6 +45,7 @@ PYBIND11_MODULE(mai_solver, m) {
       .def_readwrite("weight_velocity", &SolverConfig::weight_velocity)
       .def_readwrite("weight_crossover", &SolverConfig::weight_crossover)
       .def_readwrite("weight_jack", &SolverConfig::weight_jack)
+      .def_readwrite("weight_side", &SolverConfig::weight_side)
       .def_readwrite("jack_window", &SolverConfig::jack_window)
       .def_readwrite("left_hand_pos", &SolverConfig::left_hand_pos)
       .def_readwrite("right_hand_pos", &SolverConfig::right_hand_pos);
@@ -113,6 +114,9 @@ PYBIND11_MODULE(mai_solver, m) {
 
   m2.def("jack_penalty", &jack_penalty, "Calculate jack penalty between consecutive trellis nodes", py::arg("prev"),
          py::arg("curr"), py::arg("prev_t"), py::arg("curr_t"), py::arg("config"));
+
+  m2.def("side_penalty", &side_penalty, "Calculate midline side-crossing penalty for a trellis node", py::arg("curr"),
+         py::arg("config"));
 
   m2.def("compute_total_cost", &compute_total_cost, "Calculate total transition cost between trellis nodes",
          py::arg("prev"), py::arg("curr"), py::arg("prev_t"), py::arg("curr_t"), py::arg("config"));

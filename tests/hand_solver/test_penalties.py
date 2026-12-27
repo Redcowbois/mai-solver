@@ -6,6 +6,7 @@ from mai_solver.hand_solver import (
     transition_cost,
     crossover_penalty,
     jack_penalty,
+    side_penalty,
 )
 
 
@@ -239,3 +240,27 @@ class TestTransitionCost:
 
         assert math.isinf(transition_cost(node, node, 100.0, 100.0, default_config))
         assert math.isinf(transition_cost(node, node, 100.0, 50.0, default_config))
+
+
+# ==============================================================================
+# side_penalty tests
+# ==============================================================================
+
+class TestSidePenalty:
+    def test_hands_in_home_hemispheres_zero_penalty(self, default_config):
+        """LH in left half (x <= 0) and RH in right half (x >= 0) yields zero penalty."""
+        node = TrellisNode(left_hand_pos=(-0.9239, 0.3827), right_hand_pos=(0.9239, 0.3827))
+        assert side_penalty(node, default_config) == 0.0
+
+    def test_left_hand_crossing_midline(self, default_config):
+        """LH reaching into right half (x_L > 0) incurs weight_side * x_L^2."""
+        node = TrellisNode(left_hand_pos=(0.9239, -0.3827), right_hand_pos=(0.9239, 0.3827))
+        expected = default_config.weight_side * (0.9239 ** 2)
+        assert side_penalty(node, default_config) == pytest.approx(expected, rel=1e-5)
+
+    def test_right_hand_crossing_midline(self, default_config):
+        """RH reaching into left half (x_R < 0) incurs weight_side * (-x_R)^2."""
+        node = TrellisNode(left_hand_pos=(-0.9239, 0.3827), right_hand_pos=(-0.3827, 0.9239))
+        expected = default_config.weight_side * (0.3827 ** 2)
+        assert side_penalty(node, default_config) == pytest.approx(expected, rel=1e-5)
+

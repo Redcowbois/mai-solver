@@ -16,9 +16,10 @@ class SolverConfig {
   int beam_width{32};
   float v_max{0.035};  // note: unit is in unit^2/ms
   float weight_velocity{1.0};
-  float weight_crossover{4.0};
-  float weight_jack{5.0};
-  float jack_window{150};  // ms
+  float weight_crossover{0.0467};
+  float weight_jack{0.3310};
+  float weight_side{0.0122};
+  float jack_window{131.14};  // ms
   std::pair<float, float> left_hand_pos{-0.9239, 0.3827};
   std::pair<float, float> right_hand_pos{0.9239, 0.3827};
 
@@ -116,6 +117,9 @@ float crossover_penalty(const TrellisNode& curr, const SolverConfig& config) noe
 
 float jack_penalty(const TrellisNode& prev, const TrellisNode& curr, float prev_t, float curr_t,
                    const SolverConfig& config) noexcept;
+
+// Penalizes hands reaching across the cabinet midline into the opposite hemisphere (x_L > 0 or x_R < 0).
+float side_penalty(const TrellisNode& curr, const SolverConfig& config) noexcept;
 
 float compute_total_cost(const TrellisNode& prev, const TrellisNode& curr, float prev_t, float curr_t,
                          const SolverConfig& config) noexcept;
