@@ -7,6 +7,7 @@ from mai_solver.hand_solver import (
     crossover_penalty,
     jack_penalty,
     side_penalty,
+    compute_total_cost,
 )
 
 
@@ -263,4 +264,30 @@ class TestSidePenalty:
         node = TrellisNode(left_hand_pos=(-0.9239, 0.3827), right_hand_pos=(-0.3827, 0.9239))
         expected = default_config.weight_side * (0.3827 ** 2)
         assert side_penalty(node, default_config) == pytest.approx(expected, rel=1e-5)
+
+
+# ==============================================================================
+# compute_total_cost tests
+# ==============================================================================
+
+class TestComputeTotalCost:
+    def test_aggregates_all_four_cost_components(self, default_config):
+        """compute_total_cost equals transition_cost + crossover_penalty + jack_penalty + side_penalty."""
+        prev = TrellisNode(left_hand_pos=(0.3, 0.2), right_hand_pos=(0.1, 0.2), left_used=True)
+        curr = TrellisNode(left_hand_pos=(0.3, 0.2), right_hand_pos=(0.0, 0.2), left_used=True, right_used=True)
+
+        total = compute_total_cost(prev, curr, 0.0, 80.0, default_config)
+        expected = (
+            transition_cost(prev, curr, 0.0, 80.0, default_config)
+            + crossover_penalty(curr, default_config)
+            + jack_penalty(prev, curr, 0.0, 80.0, default_config)
+            + side_penalty(curr, default_config)
+        )
+        assert total == pytest.approx(expected, rel=1e-5)
+
+    def test_propagates_infinity_on_infeasible_transition(self, default_config):
+        """Infeasible speed/lock violations return infinity from compute_total_cost."""
+        prev = TrellisNode(left_hand_pos=(-0.9, 0.0), right_hand_pos=(0.9, 0.0))
+        curr = TrellisNode(left_hand_pos=(0.9, 0.0), right_hand_pos=(0.9, 0.0), left_used=True)
+        assert math.isinf(compute_total_cost(prev, curr, 0.0, 5.0, default_config))
 

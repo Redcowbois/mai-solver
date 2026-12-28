@@ -60,13 +60,13 @@ PYBIND11_MODULE(mai_solver, m) {
       .def(py::init<>(), "Default constructor for HandPlacement")
       .def(py::init<double, const std::pair<double, double>&, const std::pair<double, double>&, HandAction,
                     HandAction>(),
-           "Constructor for HandPlacement", py::arg("time_ms"), py::arg("rh_pos"), py::arg("lh_pos"),
-           py::arg("right_a") = HandAction::IDLE, py::arg("left_a") = HandAction::IDLE)
+           "Constructor for HandPlacement", py::arg("time_ms"), py::arg("lh_pos"), py::arg("rh_pos"),
+           py::arg("left_a") = HandAction::IDLE, py::arg("right_a") = HandAction::IDLE)
       .def_readwrite("time", &HandPlacement::time)
-      .def_readwrite("right_hand_pos", &HandPlacement::right_hand_pos)
       .def_readwrite("left_hand_pos", &HandPlacement::left_hand_pos)
-      .def_readwrite("right_action", &HandPlacement::right_action)
-      .def_readwrite("left_action", &HandPlacement::left_action);
+      .def_readwrite("right_hand_pos", &HandPlacement::right_hand_pos)
+      .def_readwrite("left_action", &HandPlacement::left_action)
+      .def_readwrite("right_action", &HandPlacement::right_action);
 
   py::class_<KinematicData>(m2, "KinematicData")
       .def(py::init<>(), "Default constructor for KinematicData")

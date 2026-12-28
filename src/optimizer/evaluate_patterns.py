@@ -1,6 +1,13 @@
 from dataclasses import dataclass
+from pathlib import Path
+import sys
 from typing import Callable
 
+_SRC_DIR = Path(__file__).resolve().parents[1]
+if str(_SRC_DIR / "parser") not in sys.path:
+    sys.path.insert(0, str(_SRC_DIR / "parser"))
+
+from geometry_transformation import PRECOMPUTED_PERIMETER_CANDIDATES
 from mai_solver.chart_objects import (
     NoteEvent,
     NoteType,
@@ -12,16 +19,10 @@ from mai_solver.hand_solver import (
     solve,
 )
 
-# Standard maimai button positions on the unit circle (R = 1.0)
+# Standard maimai perimeter button positions on the unit circle (R = 1.0),
+# derived directly from geometry_transformation to keep a single source of truth.
 BUTTON_POS: dict[int, tuple[float, float]] = {
-    1: (0.3827, 0.9239),
-    2: (0.9239, 0.3827),
-    3: (0.9239, -0.3827),
-    4: (0.3827, -0.9239),
-    5: (-0.3827, -0.9239),
-    6: (-0.9239, -0.3827),
-    7: (-0.9239, 0.3827),
-    8: (-0.3827, 0.9239),
+    button: candidates[0] for button, candidates in PRECOMPUTED_PERIMETER_CANDIDATES.items()
 }
 
 # Left-right mirror mapping across the vertical axis (1<->8, 2<->7, 3<->6, 4<->5)

@@ -1,24 +1,38 @@
 from collections import defaultdict
 from dataclasses import dataclass
+import ctypes
 
 from scipy.optimize import differential_evolution
 
-from evaluate_patterns import (
-    EvalCase,
-    build_eval_suite,
-    default_config,
-    evaluate_config,
-)
+try:
+    from optimizer.evaluate_patterns import (
+        EvalCase,
+        build_eval_suite,
+        default_config,
+        evaluate_config,
+    )
+except ImportError:
+    from evaluate_patterns import (
+        EvalCase,
+        build_eval_suite,
+        default_config,
+        evaluate_config,
+    )
 from mai_solver.hand_solver import SolverConfig
 
 # Anchor weight_velocity = 1.0 to remove scale invariance.
 # Bounds for [weight_crossover, weight_jack, weight_side, jack_window_ms]
 PARAM_BOUNDS: list[tuple[float, float]] = [
-    (0.0, 20.0),    # weight_crossover
-    (0.0, 20.0),    # weight_jack
-    (0.0, 10.0),    # weight_side
+    (0.0, 5.0),     # weight_crossover
+    (0.0, 5.0),     # weight_jack
+    (0.0, 2.0),     # weight_side
     (115.0, 180.0), # jack_window (ms)
 ]
+
+
+def _quantize_f32(val: float, decimals: int) -> float:
+    """Round and cast to C float32 so printed config values reproduce exact solver scores."""
+    return float(ctypes.c_float(round(float(val), decimals)).value)
 
 
 @dataclass(frozen=True)
@@ -37,13 +51,13 @@ def make_config(
     weight_side: float,
     jack_window: float,
 ) -> SolverConfig:
-    """Create a SolverConfig with weight_velocity anchored at 1.0."""
+    """Create a SolverConfig with weight_velocity anchored at 1.0 and float32-quantized weights."""
     cfg = default_config()
     cfg.weight_velocity = 1.0
-    cfg.weight_crossover = float(weight_crossover)
-    cfg.weight_jack = float(weight_jack)
-    cfg.weight_side = float(weight_side)
-    cfg.jack_window = float(jack_window)
+    cfg.weight_crossover = _quantize_f32(weight_crossover, 4)
+    cfg.weight_jack = _quantize_f32(weight_jack, 4)
+    cfg.weight_side = _quantize_f32(weight_side, 4)
+    cfg.jack_window = _quantize_f32(jack_window, 2)
     return cfg
 
 

@@ -1,12 +1,8 @@
 #include "solver.hpp"
 
-#include <pybind11/pybind11.h>
-#include <pybind11/stl.h>
-
 #include <algorithm>
 #include <cmath>
 #include <deque>
-#include <iostream>
 #include <limits>
 #include <vector>
 
@@ -36,6 +32,12 @@ float transition_cost(const TrellisNode& prev, const TrellisNode& curr, float pr
   float right_dy = curr.right_hand_pos.second - prev.right_hand_pos.second;
   float left_move_sq = left_dx * left_dx + left_dy * left_dy;
   float right_move_sq = right_dx * right_dx + right_dy * right_dy;
+  float total_move_sq = left_move_sq + right_move_sq;
+
+  if (config.v_max <= 0.0f) {
+    return (total_move_sq == 0.0f) ? 0.0f : std::numeric_limits<float>::infinity();
+  }
+
   float max_dist_sq = config.v_max * config.v_max * dt * dt;
 
   if (left_move_sq > max_dist_sq) {
@@ -47,7 +49,6 @@ float transition_cost(const TrellisNode& prev, const TrellisNode& curr, float pr
   }
 
   // calculate movement effort: normalized by physical speed ceiling (v / v_max)^2
-  float total_move_sq = left_move_sq + right_move_sq;
   float effort = total_move_sq / max_dist_sq;
 
   return config.weight_velocity * effort;
@@ -130,6 +131,9 @@ void expand_trellis(const SolverConfig& config, const TrellisNode& prev, float p
     return;
   } else if (note_group.notes.size() == 1) {
     const NoteEvent& note = note_group.notes[0];
+    if (note.circle_coord.empty()) {
+      return;
+    }
     float lock = note.note_type == NoteType::HOLD ? note.time_ms + note.hold_duration_ms : 0.0f;
 
     // left hand node
@@ -153,8 +157,11 @@ void expand_trellis(const SolverConfig& config, const TrellisNode& prev, float p
     }
   } else if (note_group.notes.size() == 2) {
     const NoteEvent& note1 = note_group.notes[0];
-    float lock1 = note1.note_type == NoteType::HOLD ? note1.time_ms + note1.hold_duration_ms : 0.0f;
     const NoteEvent& note2 = note_group.notes[1];
+    if (note1.circle_coord.empty() || note2.circle_coord.empty()) {
+      return;
+    }
+    float lock1 = note1.note_type == NoteType::HOLD ? note1.time_ms + note1.hold_duration_ms : 0.0f;
     float lock2 = note2.note_type == NoteType::HOLD ? note2.time_ms + note2.hold_duration_ms : 0.0f;
 
     // if left and right aren't locked
@@ -174,15 +181,19 @@ void expand_trellis(const SolverConfig& config, const TrellisNode& prev, float p
     }
 
   } else {
-    std::cout << "WARNING: More than 2 notes at " << note_group.time_ms << "ms.\n";
+    // 3+ simultaneous notes are not yet supported; produce no valid candidates.
+    return;
   }
 }
 
 // Solves optimal hand placements for a chart using a beam-pruned Viterbi search and backwards-pass path reconstruction.
 SolverOutput solver(const SolverConfig& config, const std::vector<TimedNoteGroup>& chart) {
-  if (chart.empty()) {
+  if (chart.empty() || config.beam_width <= 0) {
     return SolverOutput{};  // return empty output
   }
+
+  const size_t max_beam =
+      std::min<size_t>(static_cast<size_t>(config.beam_width), static_cast<size_t>(std::numeric_limits<int16_t>::max()));
 
   std::vector<std::pair<float, std::vector<TrellisNode>>> history = {};
   TrellisNode root = TrellisNode(config.left_hand_pos, config.right_hand_pos);
@@ -190,12 +201,12 @@ SolverOutput solver(const SolverConfig& config, const std::vector<TimedNoteGroup
   history.push_back({prev_t, {root}});
 
   // forward pass
-  for (int i = 0; i < chart.size(); i++) {
+  for (size_t i = 0; i < chart.size(); i++) {
     std::vector<TrellisNode> beam = {};
 
     // expand step
-    for (int j = 0; j < history[i].second.size(); j++) {
-      expand_trellis(config, history[i].second[j], prev_t, j, chart[i], beam);
+    for (size_t j = 0; j < history[i].second.size(); j++) {
+      expand_trellis(config, history[i].second[j], prev_t, static_cast<int16_t>(j), chart[i], beam);
     }
 
     // exit if invalid
@@ -203,10 +214,10 @@ SolverOutput solver(const SolverConfig& config, const std::vector<TimedNoteGroup
       return SolverOutput{false, {}, {}};
     }
 
-    // prune step
-    if (beam.size() > config.beam_width) {
-      std::partial_sort(beam.begin(), beam.begin() + config.beam_width, beam.end());
-      beam.resize(config.beam_width);
+    // prune step (O(n) selection of top max_beam lowest-cost nodes)
+    if (beam.size() > max_beam) {
+      std::nth_element(beam.begin(), beam.begin() + max_beam, beam.end());
+      beam.resize(max_beam);
     }
 
     prev_t = chart[i].time_ms;
@@ -237,7 +248,7 @@ SolverOutput solver(const SolverConfig& config, const std::vector<TimedNoteGroup
     HandAction left_action = assign_action(optimal_path.lock_until_left, optimal_path.left_used);
     HandAction right_action = assign_action(optimal_path.lock_until_right, optimal_path.right_used);
     HandPlacement cur_pos =
-        HandPlacement(time, optimal_path.right_hand_pos, optimal_path.left_hand_pos, right_action, left_action);
+        HandPlacement(time, optimal_path.left_hand_pos, optimal_path.right_hand_pos, left_action, right_action);
     solution.push_front(cur_pos);
   }
 
@@ -306,14 +317,16 @@ KinematicData compute_kinematics(const std::deque<HandPlacement>& solution, cons
         velocity_samples += 2;
         peak_vel = std::max(peak_vel, std::max(l_vel, r_vel));
 
-        // jack detection
+        // jack detection (exclude sustained HOLD -> HOLD continuations on the same position)
         if (dt <= config.jack_window) {
-          if (cur.left_action != HandAction::IDLE && next.left_action != HandAction::IDLE) {
+          if (cur.left_action != HandAction::IDLE && next.left_action != HandAction::IDLE &&
+              !(cur.left_action == HandAction::HOLD && next.left_action == HandAction::HOLD)) {
             if ((l_dx * l_dx + l_dy * l_dy) < 1e-4) {
               jack_count++;
             }
           }
-          if (cur.right_action != HandAction::IDLE && next.right_action != HandAction::IDLE) {
+          if (cur.right_action != HandAction::IDLE && next.right_action != HandAction::IDLE &&
+              !(cur.right_action == HandAction::HOLD && next.right_action == HandAction::HOLD)) {
             if ((r_dx * r_dx + r_dy * r_dy) < 1e-4) {
               jack_count++;
             }
@@ -338,19 +351,39 @@ KinematicData compute_kinematics(const std::deque<HandPlacement>& solution, cons
   data.jack_count = jack_count;
   data.hold_overlap_count = hold_overlap;
 
+  // Helper to count newly struck notes at a frame (excludes sustained HOLD continuations)
+  auto new_notes_at = [&solution](size_t idx) -> int {
+    const auto& cur = solution[idx];
+    auto is_new = [&](HandAction act, const std::pair<double, double>& pos, HandAction prev_act,
+                      const std::pair<double, double>& prev_pos) {
+      if (act == HandAction::IDLE) return false;
+      if (act == HandAction::TAP) return true;
+      if (idx == 0 || prev_act != HandAction::HOLD) return true;
+      double dx = pos.first - prev_pos.first;
+      double dy = pos.second - prev_pos.second;
+      return (dx * dx + dy * dy) >= 1e-4;
+    };
+
+    const auto& prev = idx > 0 ? solution[idx - 1] : cur;
+    int count = 0;
+    if (is_new(cur.left_action, cur.left_hand_pos, prev.left_action, prev.left_hand_pos)) {
+      count++;
+    }
+    if (is_new(cur.right_action, cur.right_hand_pos, prev.right_action, prev.right_hand_pos)) {
+      count++;
+    }
+    return count;
+  };
+
   // peak rolling NPS (1000ms sliding window)
   double peak_nps = 0.0;
   size_t left_win = 0;
   int current_window_notes = 0;
   for (size_t right_win = 0; right_win < solution.size(); ++right_win) {
-    int notes_at_r = (solution[right_win].left_action != HandAction::IDLE ? 1 : 0) +
-                     (solution[right_win].right_action != HandAction::IDLE ? 1 : 0);
-    current_window_notes += notes_at_r;
+    current_window_notes += new_notes_at(right_win);
 
-    while (solution[right_win].time - solution[left_win].time > 1000.0) {
-      int notes_at_l = (solution[left_win].left_action != HandAction::IDLE ? 1 : 0) +
-                       (solution[left_win].right_action != HandAction::IDLE ? 1 : 0);
-      current_window_notes -= notes_at_l;
+    while (left_win < right_win && solution[right_win].time - solution[left_win].time > 1000.0) {
+      current_window_notes -= new_notes_at(left_win);
       left_win++;
     }
 

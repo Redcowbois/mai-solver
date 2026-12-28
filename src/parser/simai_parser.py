@@ -57,17 +57,19 @@ def _parse_hold_duration_ms(
     dur_beats: str,
     bpm: float,
     subdivision: int,
-) -> tuple[float, float]:
-    """Return (wait_ms, hold_duration_ms) from hold bracket values.
+) -> float:
+    """Return hold duration in milliseconds from hold bracket values.
 
     Format is h[wait:dur] where both are in beat counts relative to their
     subdivision, or h[dur] (wait defaults to current subdivision).
     """
-    beat_ms = 60_000.0 / bpm
-
-    # The wait subdivision (first number) tells you the note division,
-    # the dur (second number) tells you how many of those divisions.
+    if bpm <= 0:
+        raise ValueError(f"BPM must be positive, got {bpm}")
     wait_div = int(wait_sub) if wait_sub else subdivision
+    if wait_div <= 0:
+        raise ValueError(f"Hold subdivision must be positive, got {wait_div}")
+
+    beat_ms = 60_000.0 / bpm
     dur_count = int(dur_beats)
 
     hold_ms = beat_ms * (4.0 / wait_div) * dur_count
@@ -158,15 +160,23 @@ def parse_chart(chart_str: str) -> list[TimedNoteGroup]:
 
         # --- BPM directive: (number) ---
         if ch == "(":
-            end = chart_str.index(")", pos)
+            end = chart_str.find(")", pos)
+            if end == -1:
+                raise ValueError(f"Unterminated BPM directive '(' at index {pos}")
             bpm = float(chart_str[pos + 1 : end])
+            if bpm <= 0:
+                raise ValueError(f"BPM must be positive, got {bpm}")
             pos = end + 1
             continue
 
         # --- Subdivision directive: {number} ---
         if ch == "{":
-            end = chart_str.index("}", pos)
+            end = chart_str.find("}", pos)
+            if end == -1:
+                raise ValueError(f"Unterminated subdivision directive '{{' at index {pos}")
             subdivision = int(chart_str[pos + 1 : end])
+            if subdivision <= 0:
+                raise ValueError(f"Subdivision must be positive, got {subdivision}")
             pos = end + 1
             continue
 
@@ -176,6 +186,7 @@ def parse_chart(chart_str: str) -> list[TimedNoteGroup]:
             group = _flush_slot(current_slot, time_ms)
             if group:
                 result.append(group)
+            current_slot = ""
             break
 
         # --- Comma: advance time ---
@@ -192,6 +203,12 @@ def parse_chart(chart_str: str) -> list[TimedNoteGroup]:
         # --- Everything else: accumulate into current slot ---
         current_slot += ch
         pos += 1
+
+    # Flush any trailing notes if the chart omitted an explicit 'E' terminator
+    if current_slot:
+        group = _flush_slot(current_slot, time_ms)
+        if group:
+            result.append(group)
 
     return result
 

@@ -22,4 +22,10 @@ pybind11_add_module(mai_solver
 
 target_include_directories(mai_solver PRIVATE src/hand_solver)
 
+if(MSVC)
+    target_compile_options(mai_solver PRIVATE /W4)
+else()
+    target_compile_options(mai_solver PRIVATE -Wall -Wextra)
+endif()
+
 install(TARGETS mai_solver DESTINATION .)

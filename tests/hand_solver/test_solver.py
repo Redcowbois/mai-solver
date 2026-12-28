@@ -122,6 +122,19 @@ class TestSolverSingleNotes:
         assert times == sorted(times)
         assert times == [100.0, 300.0, 500.0]
 
+    def test_chart_starting_at_time_zero_is_feasible(self, default_config):
+        """A chart whose first note occurs at t = 0.0ms must solve cleanly as a TAP (not HOLD or infeasible)."""
+        chart = [
+            TimedNoteGroup(0.0, [make_tap(0.0, 7, POS_BTN7)]),
+            TimedNoteGroup(200.0, [make_tap(200.0, 2, POS_BTN2)]),
+        ]
+        res = solve(chart, default_config)
+        assert res.is_feasible is True
+        assert len(res.hand_placements) == 2
+        assert res.hand_placements[0].time == pytest.approx(0.0)
+        assert res.hand_placements[0].left_action == HandAction.TAP
+        assert res.hand_placements[0].right_action == HandAction.IDLE
+
 
 # ==============================================================================
 # 3. Chords (Simultaneous Notes)
@@ -201,6 +214,21 @@ class TestSolverFeasibility:
         res = solve(chart, strict_config)
         assert res.is_feasible is False
 
+    def test_non_positive_beam_width_returns_infeasible(self, default_config):
+        """A non-positive beam_width must return infeasible cleanly instead of crashing."""
+        default_config.beam_width = 0
+        chart = [TimedNoteGroup(100.0, [make_tap(100.0, 7, POS_BTN7)])]
+        res = solve(chart, default_config)
+        assert res.is_feasible is False
+        assert len(res.hand_placements) == 0
+
+    def test_empty_circle_coord_returns_infeasible(self, default_config):
+        """A NoteEvent with empty circle_coord must be rejected safely without crashing."""
+        bad_note = NoteEvent(100.0, NoteType.TAP, 7, [])
+        chart = [TimedNoteGroup(100.0, [bad_note])]
+        res = solve(chart, default_config)
+        assert res.is_feasible is False
+
 
 # ==============================================================================
 # 6. KinematicData Metric Computation
@@ -218,20 +246,32 @@ class TestComputeKinematics:
     def test_hand_balance_calculation(self, default_config):
         """One LH tap and one RH tap should result in a 0.5 (50%) hand balance."""
         placements = [
-            HandPlacement(100.0, POS_BTN2, POS_BTN7, HandAction.IDLE, HandAction.TAP),
-            HandPlacement(200.0, POS_BTN2, POS_BTN7, HandAction.TAP, HandAction.IDLE),
+            HandPlacement(100.0, POS_BTN7, POS_BTN2, HandAction.TAP, HandAction.IDLE),
+            HandPlacement(200.0, POS_BTN7, POS_BTN2, HandAction.IDLE, HandAction.TAP),
         ]
         data = compute_kinematics(placements, default_config)
         assert data.is_feasible is True
         assert data.hand_balance == pytest.approx(0.5)
+
+    def test_exact_mean_and_peak_velocity(self, default_config):
+        """Verify exact Euclidean velocity calculation for mean_velocity and peak_velocity."""
+        # Over dt = 100ms: LH moves 0.4 units (vel = 0.004), RH moves 0.0 units (vel = 0.0)
+        # mean_velocity across 2 hands = 0.002, peak_velocity = 0.004
+        placements = [
+            HandPlacement(100.0, (-0.5, 0.0), (0.5, 0.0), HandAction.TAP, HandAction.IDLE),
+            HandPlacement(200.0, (-0.1, 0.0), (0.5, 0.0), HandAction.TAP, HandAction.IDLE),
+        ]
+        data = compute_kinematics(placements, default_config)
+        assert data.mean_velocity == pytest.approx(0.002, rel=1e-5)
+        assert data.peak_velocity == pytest.approx(0.004, rel=1e-5)
 
     def test_crossover_duration_pct(self, default_config):
         """When LH is to the right of RH for the entire transition, crossover pct is 100%."""
         # Frame 1 at 100ms: LH at x=0.5, RH at x=-0.5 (crossover: x_L > x_R)
         # Frame 2 at 200ms: end of chart
         placements = [
-            HandPlacement(100.0, (-0.5, 0.0), (0.5, 0.0), HandAction.TAP, HandAction.TAP),
-            HandPlacement(200.0, (-0.5, 0.0), (0.5, 0.0), HandAction.TAP, HandAction.TAP),
+            HandPlacement(100.0, (0.5, 0.0), (-0.5, 0.0), HandAction.TAP, HandAction.TAP),
+            HandPlacement(200.0, (0.5, 0.0), (-0.5, 0.0), HandAction.TAP, HandAction.TAP),
         ]
         data = compute_kinematics(placements, default_config)
         assert data.crossover_duration_pct == pytest.approx(100.0)
@@ -240,8 +280,8 @@ class TestComputeKinematics:
         """Rapid same-hand tap on the same button within jack_window should increment jack_count."""
         # RH taps at POS_BTN2 at 100ms and again at 180ms (dt = 80ms <= jack_window of 150ms)
         placements = [
-            HandPlacement(100.0, POS_BTN2, POS_BTN7, HandAction.TAP, HandAction.IDLE),
-            HandPlacement(180.0, POS_BTN2, POS_BTN7, HandAction.TAP, HandAction.IDLE),
+            HandPlacement(100.0, POS_BTN7, POS_BTN2, HandAction.IDLE, HandAction.TAP),
+            HandPlacement(180.0, POS_BTN7, POS_BTN2, HandAction.IDLE, HandAction.TAP),
         ]
         data = compute_kinematics(placements, default_config)
         assert data.jack_count == 1
@@ -249,11 +289,24 @@ class TestComputeKinematics:
     def test_hold_overlap_detection(self, default_config):
         """Frames where both hands sustain a HOLD simultaneously increment hold_overlap_count."""
         placements = [
-            HandPlacement(100.0, POS_BTN2, POS_BTN7, HandAction.HOLD, HandAction.HOLD),
-            HandPlacement(200.0, POS_BTN2, POS_BTN7, HandAction.TAP, HandAction.IDLE),
+            HandPlacement(100.0, POS_BTN7, POS_BTN2, HandAction.HOLD, HandAction.HOLD),
+            HandPlacement(200.0, POS_BTN7, POS_BTN2, HandAction.IDLE, HandAction.TAP),
         ]
         data = compute_kinematics(placements, default_config)
         assert data.hold_overlap_count == 1
+
+    def test_sustained_hold_not_counted_as_jack_or_extra_nps(self, default_config):
+        """A sustained HOLD across frames within jack_window must not increment jack_count or inflate NPS."""
+        # LH holds POS_BTN7 across 3 frames (100ms, 180ms, 260ms) while RH taps POS_BTN2 twice
+        placements = [
+            HandPlacement(100.0, POS_BTN7, POS_BTN2, HandAction.HOLD, HandAction.IDLE),
+            HandPlacement(180.0, POS_BTN7, POS_BTN2, HandAction.HOLD, HandAction.TAP),
+            HandPlacement(260.0, POS_BTN7, POS_BTN3, HandAction.HOLD, HandAction.TAP),
+        ]
+        data = compute_kinematics(placements, default_config)
+        assert data.jack_count == 0
+        # Only 3 actual note onsets (1 hold onset + 2 RH taps) inside a 1s window -> NPS == 3.0
+        assert data.peak_rolling_nps == pytest.approx(3.0)
 
 
 # ==============================================================================

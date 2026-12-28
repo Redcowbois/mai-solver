@@ -184,6 +184,24 @@ class TestChartParsing:
         assert len(groups) == 2
         assert groups[1].notes[0].button == 2
 
+    def test_trailing_note_flushed_without_e_terminator(self):
+        """Charts omitting the trailing 'E' marker should still flush the final note slot."""
+        groups = parse_chart("(120){4}1,2")
+        assert len(groups) == 2
+        assert groups[1].notes[0].button == 2
+        assert groups[1].time_ms == pytest.approx(500.0)
+
+    def test_malformed_directives_raise_clear_value_error(self):
+        """Unterminated directives or non-positive BPM/subdivision raise ValueError."""
+        with pytest.raises(ValueError, match="Unterminated BPM"):
+            parse_chart("(120{4}1,E")
+        with pytest.raises(ValueError, match="Unterminated subdivision"):
+            parse_chart("(120){4 1,E")
+        with pytest.raises(ValueError, match="BPM must be positive"):
+            parse_chart("(0){4}1,E")
+        with pytest.raises(ValueError, match="Subdivision must be positive"):
+            parse_chart("(120){0}1,E")
+
 
 class TestWriteProcessedChart:
     """Tests for file writing functionality."""

@@ -16,10 +16,10 @@ class SolverConfig {
   int beam_width{32};
   float v_max{0.035};  // note: unit is in unit^2/ms
   float weight_velocity{1.0};
-  float weight_crossover{0.0467};
-  float weight_jack{0.3310};
-  float weight_side{0.0122};
-  float jack_window{131.14};  // ms
+  float weight_crossover{0.0537};
+  float weight_jack{0.0564};
+  float weight_side{0.0158};
+  float jack_window{165.96};  // ms
   std::pair<float, float> left_hand_pos{-0.9239, 0.3827};
   std::pair<float, float> right_hand_pos{0.9239, 0.3827};
 
@@ -33,16 +33,16 @@ enum class HandAction { IDLE, TAP, HOLD };
 class HandPlacement {
  public:
   double time{0.0};
-  std::pair<double, double> right_hand_pos{0.0, 0.0};
   std::pair<double, double> left_hand_pos{0.0, 0.0};
-  HandAction right_action{HandAction::IDLE};
+  std::pair<double, double> right_hand_pos{0.0, 0.0};
   HandAction left_action{HandAction::IDLE};
+  HandAction right_action{HandAction::IDLE};
 
   HandPlacement() = default;
 
-  HandPlacement(double time_ms, const std::pair<double, double>& rh_pos, const std::pair<double, double>& lh_pos,
-                HandAction right_a, HandAction left_a)
-      : time(time_ms), right_hand_pos(rh_pos), left_hand_pos(lh_pos), right_action(right_a), left_action(left_a) {}
+  HandPlacement(double time_ms, const std::pair<double, double>& lh_pos, const std::pair<double, double>& rh_pos,
+                HandAction left_a = HandAction::IDLE, HandAction right_a = HandAction::IDLE)
+      : time(time_ms), left_hand_pos(lh_pos), right_hand_pos(rh_pos), left_action(left_a), right_action(right_a) {}
 };
 
 // class for solved kinematic data
@@ -73,7 +73,7 @@ class KinematicData {
 // class for solver output
 class SolverOutput {
  public:
-  bool is_feasible;
+  bool is_feasible{false};
   std::deque<HandPlacement> hand_placements{};
   KinematicData kinematic_data{};
 
