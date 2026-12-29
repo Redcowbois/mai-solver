@@ -55,3 +55,6 @@ Thumbs.db
 
 #temp testing files
 temp.*
+
+#output files
+out/
