@@ -154,6 +154,25 @@ def gen_single_button_jack() -> list[EvalCase]:
             )
         )
 
+    # Mid-chart / short lead-in (100ms approach) 4-note fast jacks on Button 1 and Button 2
+    for btn in (1, 2):
+        short_buttons = [btn, btn, btn, btn]
+        for interval_ms in (95.0, 80.0):
+            expected = [
+                (HandAction.TAP, HandAction.IDLE) if i % 2 == 0 else (HandAction.IDLE, HandAction.TAP)
+                for i in range(len(short_buttons))
+            ]
+            cases.append(
+                EvalCase(
+                    family="single_button_jack",
+                    name=f"jack_short_lead_btn{btn}_{int(interval_ms)}ms",
+                    interval_ms=interval_ms,
+                    mirrored=False,
+                    chart=build_tap_chart(short_buttons, interval_ms, init_time=100.0),
+                    expected_actions=expected,
+                )
+            )
+
     return cases
 
 

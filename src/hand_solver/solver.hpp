@@ -3,6 +3,7 @@
 #include <cstdint>
 #include <deque>
 #include <limits>
+#include <string>
 #include <utility>
 #include <vector>
 
@@ -16,10 +17,11 @@ class SolverConfig {
   int beam_width{32};
   float v_max{0.035};  // note: unit is in unit^2/ms
   float weight_velocity{1.0};
-  float weight_crossover{0.0537};
-  float weight_jack{0.0564};
-  float weight_side{0.0158};
-  float jack_window{165.96};  // ms
+  float weight_crossover{0.0485};
+  float weight_jack{0.2458};
+  float weight_side{0.0153};
+  float jack_window{175.25};  // ms
+  int top_n_bottlenecks{3};
   std::pair<float, float> left_hand_pos{-0.9239, 0.3827};
   std::pair<float, float> right_hand_pos{0.9239, 0.3827};
 
@@ -45,6 +47,38 @@ class HandPlacement {
       : time(time_ms), left_hand_pos(lh_pos), right_hand_pos(rh_pos), left_action(left_a), right_action(right_a) {}
 };
 
+// Category of local biomechanical bottleneck detected in a chart
+enum class BottleneckType {
+  VELOCITY_SPIKE,
+  NPS_BURST,
+  CROSSOVER_WINDOW,
+  JACK_CLUSTER,
+};
+
+// Local hard-section diagnostic window extracted from a solved hand trajectory
+class BottleneckWindow {
+ public:
+  BottleneckType type{BottleneckType::VELOCITY_SPIKE};
+  double start_time_ms{0.0};
+  double end_time_ms{0.0};
+  double severity{0.0};
+  int note_count{0};
+  std::string hand{"BOTH"};
+  std::vector<int> buttons{};
+
+  BottleneckWindow() = default;
+
+  BottleneckWindow(BottleneckType t, double start_ms, double end_ms, double sev, int count = 0,
+                   const std::string& h = "BOTH", const std::vector<int>& btns = {})
+      : type(t),
+        start_time_ms(start_ms),
+        end_time_ms(end_ms),
+        severity(sev),
+        note_count(count),
+        hand(h),
+        buttons(btns) {}
+};
+
 // class for solved kinematic data
 class KinematicData {
  public:
@@ -56,6 +90,7 @@ class KinematicData {
   int jack_count{0};
   int hold_overlap_count{0};
   double peak_rolling_nps{0.0};
+  std::vector<BottleneckWindow> bottlenecks{};
 
   KinematicData() = default;
 
@@ -133,6 +168,9 @@ inline std::vector<TrellisNode> expand_trellis(const SolverConfig& config, const
   expand_trellis(config, prev, prev_t, prev_idx, notes, nodes_next);
   return nodes_next;
 }
+
+std::vector<BottleneckWindow> extract_bottlenecks(const std::deque<HandPlacement>& solution,
+                                                  const SolverConfig& config, int top_n = 3);
 
 KinematicData compute_kinematics(const std::deque<HandPlacement>& solution, const SolverConfig& config);
 

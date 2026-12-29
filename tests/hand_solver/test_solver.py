@@ -5,14 +5,16 @@ from mai_solver.chart_objects import (
     TimedNoteGroup,
 )
 from mai_solver.hand_solver import (
+    BottleneckType,
+    BottleneckWindow,
     HandAction,
     HandPlacement,
     KinematicData,
     SolverConfig,
     SolverOutput,
     compute_kinematics,
+    extract_bottlenecks,
     solve,
-    solver,
 )
 
 # Standard maimai button positions on the unit circle (R = 1.0)
@@ -525,6 +527,104 @@ class TestCanonicalPatterns:
             # Active hand alternates
             assert p1.left_action != p2.left_action
             assert p1.right_action != p2.right_action
+
+
+# ==============================================================================
+# 9. Local Bottleneck Diagnostics
+# ==============================================================================
+
+class TestBottleneckDiagnostics:
+    def test_velocity_spike_reports_timestamps_hand_and_buttons(self, default_config):
+        """Fastest hand transition is extracted with exact start/end times, hand, and button pair."""
+        placements = [
+            HandPlacement(100.0, POS_BTN7, POS_BTN2, HandAction.TAP, HandAction.IDLE),
+            HandPlacement(200.0, POS_BTN8, POS_BTN2, HandAction.TAP, HandAction.IDLE),  # slow hop 7 -> 8
+            HandPlacement(250.0, POS_BTN8, POS_BTN4, HandAction.IDLE, HandAction.TAP),  # fast jump 2 -> 4 in 50ms
+        ]
+        windows = extract_bottlenecks(placements, default_config, top_n=1)
+        spikes = [w for w in windows if w.type == BottleneckType.VELOCITY_SPIKE]
+
+        assert len(spikes) == 1
+        assert spikes[0].start_time_ms == pytest.approx(200.0)
+        assert spikes[0].end_time_ms == pytest.approx(250.0)
+        assert spikes[0].hand == "RIGHT"
+        assert spikes[0].buttons == [2, 4]
+        assert spikes[0].severity > 0.0
+
+    def test_nps_burst_detects_densest_non_overlapping_windows(self, default_config):
+        """Two separated bursts yield two distinct non-overlapping NPS_BURST windows ranked by density."""
+        # Burst A (100-300ms): 4 taps -> 4.0 NPS
+        # Burst B (2000-2300ms): 6 taps -> 6.0 NPS (densest)
+        placements = [
+            HandPlacement(100.0, POS_BTN7, POS_BTN2, HandAction.TAP, HandAction.IDLE),
+            HandPlacement(170.0, POS_BTN7, POS_BTN2, HandAction.IDLE, HandAction.TAP),
+            HandPlacement(230.0, POS_BTN7, POS_BTN2, HandAction.TAP, HandAction.IDLE),
+            HandPlacement(300.0, POS_BTN7, POS_BTN2, HandAction.IDLE, HandAction.TAP),
+            HandPlacement(2000.0, POS_BTN7, POS_BTN2, HandAction.TAP, HandAction.IDLE),
+            HandPlacement(2060.0, POS_BTN7, POS_BTN2, HandAction.IDLE, HandAction.TAP),
+            HandPlacement(2120.0, POS_BTN7, POS_BTN2, HandAction.TAP, HandAction.IDLE),
+            HandPlacement(2180.0, POS_BTN7, POS_BTN2, HandAction.IDLE, HandAction.TAP),
+            HandPlacement(2240.0, POS_BTN7, POS_BTN2, HandAction.TAP, HandAction.IDLE),
+            HandPlacement(2300.0, POS_BTN7, POS_BTN2, HandAction.IDLE, HandAction.TAP),
+        ]
+        windows = extract_bottlenecks(placements, default_config, top_n=2)
+        bursts = [w for w in windows if w.type == BottleneckType.NPS_BURST]
+
+        assert len(bursts) == 2
+        assert bursts[0].severity == pytest.approx(6.0)
+        assert bursts[0].start_time_ms == pytest.approx(2000.0)
+        assert bursts[0].end_time_ms == pytest.approx(2300.0)
+        assert bursts[1].severity == pytest.approx(4.0)
+        # Non-overlapping check
+        assert bursts[1].end_time_ms < bursts[0].start_time_ms
+
+    def test_crossover_window_merges_contiguous_crossed_frames(self, default_config):
+        """Contiguous crossed frames (x_L > x_R) merge into one CROSSOVER_WINDOW with duration severity."""
+        placements = [
+            HandPlacement(100.0, POS_BTN7, POS_BTN2, HandAction.TAP, HandAction.IDLE),  # uncrossed
+            HandPlacement(200.0, POS_BTN2, POS_BTN7, HandAction.TAP, HandAction.TAP),   # crossed start
+            HandPlacement(350.0, POS_BTN3, POS_BTN6, HandAction.TAP, HandAction.TAP),   # still crossed
+            HandPlacement(500.0, POS_BTN7, POS_BTN2, HandAction.TAP, HandAction.IDLE),  # uncrossed
+        ]
+        windows = extract_bottlenecks(placements, default_config, top_n=2)
+        crosses = [w for w in windows if w.type == BottleneckType.CROSSOVER_WINDOW]
+
+        assert len(crosses) == 1
+        assert crosses[0].start_time_ms == pytest.approx(200.0)
+        assert crosses[0].end_time_ms == pytest.approx(500.0)
+        assert crosses[0].severity == pytest.approx(300.0)
+
+    def test_jack_cluster_groups_consecutive_jacks(self, default_config):
+        """Consecutive rapid taps on the same button by the same hand form one JACK_CLUSTER."""
+        # 4 consecutive RH taps on Button 2 spaced 80ms apart -> 3 jack transitions in one cluster
+        placements = [
+            HandPlacement(100.0, POS_BTN7, POS_BTN2, HandAction.IDLE, HandAction.TAP),
+            HandPlacement(180.0, POS_BTN7, POS_BTN2, HandAction.IDLE, HandAction.TAP),
+            HandPlacement(260.0, POS_BTN7, POS_BTN2, HandAction.IDLE, HandAction.TAP),
+            HandPlacement(340.0, POS_BTN7, POS_BTN2, HandAction.IDLE, HandAction.TAP),
+        ]
+        windows = extract_bottlenecks(placements, default_config, top_n=2)
+        jacks = [w for w in windows if w.type == BottleneckType.JACK_CLUSTER]
+
+        assert len(jacks) == 1
+        assert jacks[0].start_time_ms == pytest.approx(100.0)
+        assert jacks[0].end_time_ms == pytest.approx(340.0)
+        assert jacks[0].severity == pytest.approx(3.0)
+        assert jacks[0].note_count == 4
+        assert jacks[0].hand == "RIGHT"
+        assert jacks[0].buttons == [2]
+
+    def test_compute_kinematics_populates_bottlenecks(self, default_config):
+        """solve() / compute_kinematics() automatically populates KinematicData.bottlenecks."""
+        chart = [
+            TimedNoteGroup(100.0, [make_tap(100.0, 8, POS_BTN8)]),
+            TimedNoteGroup(200.0, [make_tap(200.0, 3, POS_BTN3)]),
+            TimedNoteGroup(300.0, [make_tap(300.0, 7, POS_BTN7)]),
+        ]
+        res = solve(chart, default_config)
+        assert res.is_feasible is True
+        assert len(res.kinematic_data.bottlenecks) > 0
+        assert all(isinstance(w, BottleneckWindow) for w in res.kinematic_data.bottlenecks)
 
 
 
