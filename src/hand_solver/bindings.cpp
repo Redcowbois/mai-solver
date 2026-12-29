@@ -45,7 +45,9 @@ PYBIND11_MODULE(mai_solver, m) {
       .def_readwrite("weight_velocity", &SolverConfig::weight_velocity)
       .def_readwrite("weight_crossover", &SolverConfig::weight_crossover)
       .def_readwrite("weight_jack", &SolverConfig::weight_jack)
+      .def_readwrite("weight_side", &SolverConfig::weight_side)
       .def_readwrite("jack_window", &SolverConfig::jack_window)
+      .def_readwrite("top_n_bottlenecks", &SolverConfig::top_n_bottlenecks)
       .def_readwrite("left_hand_pos", &SolverConfig::left_hand_pos)
       .def_readwrite("right_hand_pos", &SolverConfig::right_hand_pos);
 
@@ -59,13 +61,34 @@ PYBIND11_MODULE(mai_solver, m) {
       .def(py::init<>(), "Default constructor for HandPlacement")
       .def(py::init<double, const std::pair<double, double>&, const std::pair<double, double>&, HandAction,
                     HandAction>(),
-           "Constructor for HandPlacement", py::arg("time_ms"), py::arg("rh_pos"), py::arg("lh_pos"),
-           py::arg("right_a") = HandAction::IDLE, py::arg("left_a") = HandAction::IDLE)
+           "Constructor for HandPlacement", py::arg("time_ms"), py::arg("lh_pos"), py::arg("rh_pos"),
+           py::arg("left_a") = HandAction::IDLE, py::arg("right_a") = HandAction::IDLE)
       .def_readwrite("time", &HandPlacement::time)
-      .def_readwrite("right_hand_pos", &HandPlacement::right_hand_pos)
       .def_readwrite("left_hand_pos", &HandPlacement::left_hand_pos)
-      .def_readwrite("right_action", &HandPlacement::right_action)
-      .def_readwrite("left_action", &HandPlacement::left_action);
+      .def_readwrite("right_hand_pos", &HandPlacement::right_hand_pos)
+      .def_readwrite("left_action", &HandPlacement::left_action)
+      .def_readwrite("right_action", &HandPlacement::right_action);
+
+  py::enum_<BottleneckType>(m2, "BottleneckType")
+      .value("VELOCITY_SPIKE", BottleneckType::VELOCITY_SPIKE)
+      .value("NPS_BURST", BottleneckType::NPS_BURST)
+      .value("CROSSOVER_WINDOW", BottleneckType::CROSSOVER_WINDOW)
+      .value("JACK_CLUSTER", BottleneckType::JACK_CLUSTER)
+      .export_values();
+
+  py::class_<BottleneckWindow>(m2, "BottleneckWindow")
+      .def(py::init<>(), "Default constructor for BottleneckWindow")
+      .def(py::init<BottleneckType, double, double, double, int, const std::string&, const std::vector<int>&>(),
+           "Parameterized constructor for BottleneckWindow", py::arg("type"), py::arg("start_time_ms"),
+           py::arg("end_time_ms"), py::arg("severity"), py::arg("note_count") = 0, py::arg("hand") = "BOTH",
+           py::arg("buttons") = std::vector<int>())
+      .def_readwrite("type", &BottleneckWindow::type)
+      .def_readwrite("start_time_ms", &BottleneckWindow::start_time_ms)
+      .def_readwrite("end_time_ms", &BottleneckWindow::end_time_ms)
+      .def_readwrite("severity", &BottleneckWindow::severity)
+      .def_readwrite("note_count", &BottleneckWindow::note_count)
+      .def_readwrite("hand", &BottleneckWindow::hand)
+      .def_readwrite("buttons", &BottleneckWindow::buttons);
 
   py::class_<KinematicData>(m2, "KinematicData")
       .def(py::init<>(), "Default constructor for KinematicData")
@@ -79,7 +102,8 @@ PYBIND11_MODULE(mai_solver, m) {
       .def_readwrite("hand_balance", &KinematicData::hand_balance)
       .def_readwrite("jack_count", &KinematicData::jack_count)
       .def_readwrite("hold_overlap_count", &KinematicData::hold_overlap_count)
-      .def_readwrite("peak_rolling_nps", &KinematicData::peak_rolling_nps);
+      .def_readwrite("peak_rolling_nps", &KinematicData::peak_rolling_nps)
+      .def_readwrite("bottlenecks", &KinematicData::bottlenecks);
 
   py::class_<SolverOutput>(m2, "SolverOutput")
       .def(py::init<>(), "Default constructor for SolverOutput")
@@ -114,6 +138,12 @@ PYBIND11_MODULE(mai_solver, m) {
   m2.def("jack_penalty", &jack_penalty, "Calculate jack penalty between consecutive trellis nodes", py::arg("prev"),
          py::arg("curr"), py::arg("prev_t"), py::arg("curr_t"), py::arg("config"));
 
+  m2.def("side_penalty", &side_penalty, "Calculate midline side-crossing penalty for a trellis node", py::arg("curr"),
+         py::arg("config"));
+
+  m2.def("compute_total_cost", &compute_total_cost, "Calculate total transition cost between trellis nodes",
+         py::arg("prev"), py::arg("curr"), py::arg("prev_t"), py::arg("curr_t"), py::arg("config"));
+
   m2.def(
       "expand_trellis",
       [](const SolverConfig& config, const TrellisNode& prev, float prev_t, int16_t prev_idx,
@@ -137,6 +167,10 @@ PYBIND11_MODULE(mai_solver, m) {
       },
       "Expand a trellis node against a note group into valid candidate nodes in-place", py::arg("config"),
       py::arg("prev"), py::arg("prev_t"), py::arg("prev_idx"), py::arg("notes"), py::arg("nodes_next"));
+
+  m2.def("extract_bottlenecks", &extract_bottlenecks,
+         "Extract top-N local bottleneck windows (velocity spikes, NPS bursts, crossovers, jacks)",
+         py::arg("solution"), py::arg("config") = SolverConfig(), py::arg("top_n") = 3);
 
   m2.def("compute_kinematics", &compute_kinematics, "Compute kinematic metrics from hand placements",
          py::arg("solution"), py::arg("config") = SolverConfig());

@@ -5,14 +5,16 @@ from mai_solver.chart_objects import (
     TimedNoteGroup,
 )
 from mai_solver.hand_solver import (
+    BottleneckType,
+    BottleneckWindow,
     HandAction,
     HandPlacement,
     KinematicData,
     SolverConfig,
     SolverOutput,
     compute_kinematics,
+    extract_bottlenecks,
     solve,
-    solver,
 )
 
 # Standard maimai button positions on the unit circle (R = 1.0)
@@ -122,6 +124,19 @@ class TestSolverSingleNotes:
         assert times == sorted(times)
         assert times == [100.0, 300.0, 500.0]
 
+    def test_chart_starting_at_time_zero_is_feasible(self, default_config):
+        """A chart whose first note occurs at t = 0.0ms must solve cleanly as a TAP (not HOLD or infeasible)."""
+        chart = [
+            TimedNoteGroup(0.0, [make_tap(0.0, 7, POS_BTN7)]),
+            TimedNoteGroup(200.0, [make_tap(200.0, 2, POS_BTN2)]),
+        ]
+        res = solve(chart, default_config)
+        assert res.is_feasible is True
+        assert len(res.hand_placements) == 2
+        assert res.hand_placements[0].time == pytest.approx(0.0)
+        assert res.hand_placements[0].left_action == HandAction.TAP
+        assert res.hand_placements[0].right_action == HandAction.IDLE
+
 
 # ==============================================================================
 # 3. Chords (Simultaneous Notes)
@@ -201,6 +216,21 @@ class TestSolverFeasibility:
         res = solve(chart, strict_config)
         assert res.is_feasible is False
 
+    def test_non_positive_beam_width_returns_infeasible(self, default_config):
+        """A non-positive beam_width must return infeasible cleanly instead of crashing."""
+        default_config.beam_width = 0
+        chart = [TimedNoteGroup(100.0, [make_tap(100.0, 7, POS_BTN7)])]
+        res = solve(chart, default_config)
+        assert res.is_feasible is False
+        assert len(res.hand_placements) == 0
+
+    def test_empty_circle_coord_returns_infeasible(self, default_config):
+        """A NoteEvent with empty circle_coord must be rejected safely without crashing."""
+        bad_note = NoteEvent(100.0, NoteType.TAP, 7, [])
+        chart = [TimedNoteGroup(100.0, [bad_note])]
+        res = solve(chart, default_config)
+        assert res.is_feasible is False
+
 
 # ==============================================================================
 # 6. KinematicData Metric Computation
@@ -218,20 +248,32 @@ class TestComputeKinematics:
     def test_hand_balance_calculation(self, default_config):
         """One LH tap and one RH tap should result in a 0.5 (50%) hand balance."""
         placements = [
-            HandPlacement(100.0, POS_BTN2, POS_BTN7, HandAction.IDLE, HandAction.TAP),
-            HandPlacement(200.0, POS_BTN2, POS_BTN7, HandAction.TAP, HandAction.IDLE),
+            HandPlacement(100.0, POS_BTN7, POS_BTN2, HandAction.TAP, HandAction.IDLE),
+            HandPlacement(200.0, POS_BTN7, POS_BTN2, HandAction.IDLE, HandAction.TAP),
         ]
         data = compute_kinematics(placements, default_config)
         assert data.is_feasible is True
         assert data.hand_balance == pytest.approx(0.5)
+
+    def test_exact_mean_and_peak_velocity(self, default_config):
+        """Verify exact Euclidean velocity calculation for mean_velocity and peak_velocity."""
+        # Over dt = 100ms: LH moves 0.4 units (vel = 0.004), RH moves 0.0 units (vel = 0.0)
+        # mean_velocity across 2 hands = 0.002, peak_velocity = 0.004
+        placements = [
+            HandPlacement(100.0, (-0.5, 0.0), (0.5, 0.0), HandAction.TAP, HandAction.IDLE),
+            HandPlacement(200.0, (-0.1, 0.0), (0.5, 0.0), HandAction.TAP, HandAction.IDLE),
+        ]
+        data = compute_kinematics(placements, default_config)
+        assert data.mean_velocity == pytest.approx(0.002, rel=1e-5)
+        assert data.peak_velocity == pytest.approx(0.004, rel=1e-5)
 
     def test_crossover_duration_pct(self, default_config):
         """When LH is to the right of RH for the entire transition, crossover pct is 100%."""
         # Frame 1 at 100ms: LH at x=0.5, RH at x=-0.5 (crossover: x_L > x_R)
         # Frame 2 at 200ms: end of chart
         placements = [
-            HandPlacement(100.0, (-0.5, 0.0), (0.5, 0.0), HandAction.TAP, HandAction.TAP),
-            HandPlacement(200.0, (-0.5, 0.0), (0.5, 0.0), HandAction.TAP, HandAction.TAP),
+            HandPlacement(100.0, (0.5, 0.0), (-0.5, 0.0), HandAction.TAP, HandAction.TAP),
+            HandPlacement(200.0, (0.5, 0.0), (-0.5, 0.0), HandAction.TAP, HandAction.TAP),
         ]
         data = compute_kinematics(placements, default_config)
         assert data.crossover_duration_pct == pytest.approx(100.0)
@@ -240,8 +282,8 @@ class TestComputeKinematics:
         """Rapid same-hand tap on the same button within jack_window should increment jack_count."""
         # RH taps at POS_BTN2 at 100ms and again at 180ms (dt = 80ms <= jack_window of 150ms)
         placements = [
-            HandPlacement(100.0, POS_BTN2, POS_BTN7, HandAction.TAP, HandAction.IDLE),
-            HandPlacement(180.0, POS_BTN2, POS_BTN7, HandAction.TAP, HandAction.IDLE),
+            HandPlacement(100.0, POS_BTN7, POS_BTN2, HandAction.IDLE, HandAction.TAP),
+            HandPlacement(180.0, POS_BTN7, POS_BTN2, HandAction.IDLE, HandAction.TAP),
         ]
         data = compute_kinematics(placements, default_config)
         assert data.jack_count == 1
@@ -249,11 +291,24 @@ class TestComputeKinematics:
     def test_hold_overlap_detection(self, default_config):
         """Frames where both hands sustain a HOLD simultaneously increment hold_overlap_count."""
         placements = [
-            HandPlacement(100.0, POS_BTN2, POS_BTN7, HandAction.HOLD, HandAction.HOLD),
-            HandPlacement(200.0, POS_BTN2, POS_BTN7, HandAction.TAP, HandAction.IDLE),
+            HandPlacement(100.0, POS_BTN7, POS_BTN2, HandAction.HOLD, HandAction.HOLD),
+            HandPlacement(200.0, POS_BTN7, POS_BTN2, HandAction.IDLE, HandAction.TAP),
         ]
         data = compute_kinematics(placements, default_config)
         assert data.hold_overlap_count == 1
+
+    def test_sustained_hold_not_counted_as_jack_or_extra_nps(self, default_config):
+        """A sustained HOLD across frames within jack_window must not increment jack_count or inflate NPS."""
+        # LH holds POS_BTN7 across 3 frames (100ms, 180ms, 260ms) while RH taps POS_BTN2 twice
+        placements = [
+            HandPlacement(100.0, POS_BTN7, POS_BTN2, HandAction.HOLD, HandAction.IDLE),
+            HandPlacement(180.0, POS_BTN7, POS_BTN2, HandAction.HOLD, HandAction.TAP),
+            HandPlacement(260.0, POS_BTN7, POS_BTN3, HandAction.HOLD, HandAction.TAP),
+        ]
+        data = compute_kinematics(placements, default_config)
+        assert data.jack_count == 0
+        # Only 3 actual note onsets (1 hold onset + 2 RH taps) inside a 1s window -> NPS == 3.0
+        assert data.peak_rolling_nps == pytest.approx(3.0)
 
 
 # ==============================================================================
@@ -448,6 +503,129 @@ class TestCanonicalPatterns:
             assert p.left_action == HandAction.HOLD
         for p in res.hand_placements[1:]:
             assert p.right_action == HandAction.TAP
+
+    def test_fast_same_note_stream_forces_hand_alternation(self, default_config):
+        """A fast stream on the exact same button (e.g. button 1 every 80ms) forces hands to alternate to avoid jack penalty."""
+        # 4 consecutive taps on Button 1 spaced 80ms apart (well within jack_window of 150ms)
+        chart = [
+            TimedNoteGroup(100.0, [make_tap(100.0, 1, POS_BTN1)]),
+            TimedNoteGroup(180.0, [make_tap(180.0, 1, POS_BTN1)]),
+            TimedNoteGroup(260.0, [make_tap(260.0, 1, POS_BTN1)]),
+            TimedNoteGroup(340.0, [make_tap(340.0, 1, POS_BTN1)]),
+        ]
+        res = solve(chart, default_config)
+        assert res.is_feasible is True
+        assert len(res.hand_placements) == 4
+
+        # Verify strict hand alternation on the repeated note
+        for i in range(len(res.hand_placements) - 1):
+            p1 = res.hand_placements[i]
+            p2 = res.hand_placements[i + 1]
+            # Exactly one hand plays each note
+            assert (p1.left_action == HandAction.TAP) ^ (p1.right_action == HandAction.TAP)
+            assert (p2.left_action == HandAction.TAP) ^ (p2.right_action == HandAction.TAP)
+            # Active hand alternates
+            assert p1.left_action != p2.left_action
+            assert p1.right_action != p2.right_action
+
+
+# ==============================================================================
+# 9. Local Bottleneck Diagnostics
+# ==============================================================================
+
+class TestBottleneckDiagnostics:
+    def test_velocity_spike_reports_timestamps_hand_and_buttons(self, default_config):
+        """Fastest hand transition is extracted with exact start/end times, hand, and button pair."""
+        placements = [
+            HandPlacement(100.0, POS_BTN7, POS_BTN2, HandAction.TAP, HandAction.IDLE),
+            HandPlacement(200.0, POS_BTN8, POS_BTN2, HandAction.TAP, HandAction.IDLE),  # slow hop 7 -> 8
+            HandPlacement(250.0, POS_BTN8, POS_BTN4, HandAction.IDLE, HandAction.TAP),  # fast jump 2 -> 4 in 50ms
+        ]
+        windows = extract_bottlenecks(placements, default_config, top_n=1)
+        spikes = [w for w in windows if w.type == BottleneckType.VELOCITY_SPIKE]
+
+        assert len(spikes) == 1
+        assert spikes[0].start_time_ms == pytest.approx(200.0)
+        assert spikes[0].end_time_ms == pytest.approx(250.0)
+        assert spikes[0].hand == "RIGHT"
+        assert spikes[0].buttons == [2, 4]
+        assert spikes[0].severity > 0.0
+
+    def test_nps_burst_detects_densest_non_overlapping_windows(self, default_config):
+        """Two separated bursts yield two distinct non-overlapping NPS_BURST windows ranked by density."""
+        # Burst A (100-300ms): 4 taps -> 4.0 NPS
+        # Burst B (2000-2300ms): 6 taps -> 6.0 NPS (densest)
+        placements = [
+            HandPlacement(100.0, POS_BTN7, POS_BTN2, HandAction.TAP, HandAction.IDLE),
+            HandPlacement(170.0, POS_BTN7, POS_BTN2, HandAction.IDLE, HandAction.TAP),
+            HandPlacement(230.0, POS_BTN7, POS_BTN2, HandAction.TAP, HandAction.IDLE),
+            HandPlacement(300.0, POS_BTN7, POS_BTN2, HandAction.IDLE, HandAction.TAP),
+            HandPlacement(2000.0, POS_BTN7, POS_BTN2, HandAction.TAP, HandAction.IDLE),
+            HandPlacement(2060.0, POS_BTN7, POS_BTN2, HandAction.IDLE, HandAction.TAP),
+            HandPlacement(2120.0, POS_BTN7, POS_BTN2, HandAction.TAP, HandAction.IDLE),
+            HandPlacement(2180.0, POS_BTN7, POS_BTN2, HandAction.IDLE, HandAction.TAP),
+            HandPlacement(2240.0, POS_BTN7, POS_BTN2, HandAction.TAP, HandAction.IDLE),
+            HandPlacement(2300.0, POS_BTN7, POS_BTN2, HandAction.IDLE, HandAction.TAP),
+        ]
+        windows = extract_bottlenecks(placements, default_config, top_n=2)
+        bursts = [w for w in windows if w.type == BottleneckType.NPS_BURST]
+
+        assert len(bursts) == 2
+        assert bursts[0].severity == pytest.approx(6.0)
+        assert bursts[0].start_time_ms == pytest.approx(2000.0)
+        assert bursts[0].end_time_ms == pytest.approx(2300.0)
+        assert bursts[1].severity == pytest.approx(4.0)
+        # Non-overlapping check
+        assert bursts[1].end_time_ms < bursts[0].start_time_ms
+
+    def test_crossover_window_merges_contiguous_crossed_frames(self, default_config):
+        """Contiguous crossed frames (x_L > x_R) merge into one CROSSOVER_WINDOW with duration severity."""
+        placements = [
+            HandPlacement(100.0, POS_BTN7, POS_BTN2, HandAction.TAP, HandAction.IDLE),  # uncrossed
+            HandPlacement(200.0, POS_BTN2, POS_BTN7, HandAction.TAP, HandAction.TAP),   # crossed start
+            HandPlacement(350.0, POS_BTN3, POS_BTN6, HandAction.TAP, HandAction.TAP),   # still crossed
+            HandPlacement(500.0, POS_BTN7, POS_BTN2, HandAction.TAP, HandAction.IDLE),  # uncrossed
+        ]
+        windows = extract_bottlenecks(placements, default_config, top_n=2)
+        crosses = [w for w in windows if w.type == BottleneckType.CROSSOVER_WINDOW]
+
+        assert len(crosses) == 1
+        assert crosses[0].start_time_ms == pytest.approx(200.0)
+        assert crosses[0].end_time_ms == pytest.approx(500.0)
+        assert crosses[0].severity == pytest.approx(300.0)
+
+    def test_jack_cluster_groups_consecutive_jacks(self, default_config):
+        """Consecutive rapid taps on the same button by the same hand form one JACK_CLUSTER."""
+        # 4 consecutive RH taps on Button 2 spaced 80ms apart -> 3 jack transitions in one cluster
+        placements = [
+            HandPlacement(100.0, POS_BTN7, POS_BTN2, HandAction.IDLE, HandAction.TAP),
+            HandPlacement(180.0, POS_BTN7, POS_BTN2, HandAction.IDLE, HandAction.TAP),
+            HandPlacement(260.0, POS_BTN7, POS_BTN2, HandAction.IDLE, HandAction.TAP),
+            HandPlacement(340.0, POS_BTN7, POS_BTN2, HandAction.IDLE, HandAction.TAP),
+        ]
+        windows = extract_bottlenecks(placements, default_config, top_n=2)
+        jacks = [w for w in windows if w.type == BottleneckType.JACK_CLUSTER]
+
+        assert len(jacks) == 1
+        assert jacks[0].start_time_ms == pytest.approx(100.0)
+        assert jacks[0].end_time_ms == pytest.approx(340.0)
+        assert jacks[0].severity == pytest.approx(3.0)
+        assert jacks[0].note_count == 4
+        assert jacks[0].hand == "RIGHT"
+        assert jacks[0].buttons == [2]
+
+    def test_compute_kinematics_populates_bottlenecks(self, default_config):
+        """solve() / compute_kinematics() automatically populates KinematicData.bottlenecks."""
+        chart = [
+            TimedNoteGroup(100.0, [make_tap(100.0, 8, POS_BTN8)]),
+            TimedNoteGroup(200.0, [make_tap(200.0, 3, POS_BTN3)]),
+            TimedNoteGroup(300.0, [make_tap(300.0, 7, POS_BTN7)]),
+        ]
+        res = solve(chart, default_config)
+        assert res.is_feasible is True
+        assert len(res.kinematic_data.bottlenecks) > 0
+        assert all(isinstance(w, BottleneckWindow) for w in res.kinematic_data.bottlenecks)
+
 
 
 

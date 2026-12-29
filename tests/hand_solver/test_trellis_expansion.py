@@ -342,6 +342,7 @@ class TestTrellisExpansionEdgeCases:
 
     def test_jack_penalty_reflected_in_candidate_score(self, default_config):
         """A rapid consecutive tap with the same hand incurs jack penalty in total_score."""
+        default_config.weight_side = 0.0  # isolate jack penalty cleanly
         lh_pos = (-0.92, 0.38)
         prev = TrellisNode(
             left_hand_pos=lh_pos,
