@@ -29,6 +29,7 @@ def serialize_config(config: SolverConfig) -> dict[str, Any]:
         "weight_crossover": config.weight_crossover,
         "weight_jack": config.weight_jack,
         "weight_side": config.weight_side,
+        "weight_vmax_penalty": config.weight_vmax_penalty,
         "jack_window": config.jack_window,
         "top_n_bottlenecks": config.top_n_bottlenecks,
         "left_hand_pos": list(config.left_hand_pos),
@@ -138,6 +139,7 @@ def build_arg_parser() -> argparse.ArgumentParser:
     parser.add_argument("--weight-crossover", type=float, default=None)
     parser.add_argument("--weight-jack", type=float, default=None)
     parser.add_argument("--weight-side", type=float, default=None)
+    parser.add_argument("--weight-vmax-penalty", type=float, default=None)
     parser.add_argument("--jack-window", type=float, default=None)
     parser.add_argument("--top-n", type=int, default=None, help="Top-N local bottlenecks per category.")
     return parser
@@ -159,6 +161,8 @@ def main() -> None:
         cfg.weight_jack = args.weight_jack
     if args.weight_side is not None:
         cfg.weight_side = args.weight_side
+    if args.weight_vmax_penalty is not None:
+        cfg.weight_vmax_penalty = args.weight_vmax_penalty
     if args.jack_window is not None:
         cfg.jack_window = args.jack_window
     if args.top_n is not None:

@@ -212,7 +212,7 @@ class TestTrellisExpansionDoubleNote:
 
 class TestTrellisExpansionPruning:
     def test_prunes_candidate_violating_vmax_single(self, default_config):
-        """Single-note candidate requiring speed > v_max must be pruned immediately."""
+        """Single-note candidate requiring speed > v_max is kept with a steep soft penalty, far worse than staying put."""
         prev = TrellisNode(
             left_hand_pos=(-0.9, 0.0),
             right_hand_pos=(0.9, 0.0),
@@ -221,14 +221,15 @@ class TestTrellisExpansionPruning:
         group = TimedNoteGroup(5.0, [make_tap(5.0, 3, (0.9, 0.0))])
 
         cands = expand_trellis(default_config, prev, 0.0, 0, group)
+        assert len(cands) == 2
 
-        # LH cannot reach in 5ms; only RH (already at 0.9, 0.0) can hit it
-        assert len(cands) == 1
-        assert cands[0].right_used
-        assert not cands[0].left_used
+        cand_rh = next(c for c in cands if c.right_used)
+        cand_lh = next(c for c in cands if c.left_used)
+        assert cand_rh.total_score < cand_lh.total_score
+        assert cand_lh.total_score > default_config.weight_vmax_penalty
 
     def test_prunes_crossed_candidate_on_double_note_exceeding_vmax(self, default_config):
-        """In a double note, if the crossed candidate requires moving faster than v_max, only uncrossed survives."""
+        """In a double note, the crossed overspeed candidate is heavily penalized relative to the uncrossed candidate."""
         # LH is at (-0.8, 0), RH is at (0.8, 0)
         prev = TrellisNode(
             left_hand_pos=(-0.8, 0.0),
@@ -244,11 +245,12 @@ class TestTrellisExpansionPruning:
         ])
 
         cands = expand_trellis(default_config, prev, 0.0, 0, group)
+        assert len(cands) == 2
 
-        # Crossed assignment cannot be reached in 5ms; only uncrossed survives
-        assert len(cands) == 1
-        assert cands[0].left_hand_pos == pytest.approx(p0)
-        assert cands[0].right_hand_pos == pytest.approx(p1)
+        uncrossed = next(c for c in cands if c.left_hand_pos == pytest.approx(p0))
+        crossed = next(c for c in cands if c.left_hand_pos == pytest.approx(p1))
+        assert uncrossed.total_score < crossed.total_score
+        assert crossed.total_score > default_config.weight_vmax_penalty
 
     def test_prunes_single_note_when_hand_is_locked(self, default_config):
         """Candidates attempting to use a hand locked in a hold note must be pruned."""

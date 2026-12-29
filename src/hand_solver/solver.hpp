@@ -20,6 +20,7 @@ class SolverConfig {
   float weight_crossover{0.0485};
   float weight_jack{0.2458};
   float weight_side{0.0153};
+  float weight_vmax_penalty{50.0};
   float jack_window{175.25};  // ms
   int top_n_bottlenecks{3};
   std::pair<float, float> left_hand_pos{-0.9239, 0.3827};

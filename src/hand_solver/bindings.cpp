@@ -46,6 +46,7 @@ PYBIND11_MODULE(mai_solver, m) {
       .def_readwrite("weight_crossover", &SolverConfig::weight_crossover)
       .def_readwrite("weight_jack", &SolverConfig::weight_jack)
       .def_readwrite("weight_side", &SolverConfig::weight_side)
+      .def_readwrite("weight_vmax_penalty", &SolverConfig::weight_vmax_penalty)
       .def_readwrite("jack_window", &SolverConfig::jack_window)
       .def_readwrite("top_n_bottlenecks", &SolverConfig::top_n_bottlenecks)
       .def_readwrite("left_hand_pos", &SolverConfig::left_hand_pos)

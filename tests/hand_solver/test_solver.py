@@ -201,8 +201,8 @@ class TestSolverHolds:
 # ==============================================================================
 
 class TestSolverFeasibility:
-    def test_excessive_speed_jump_infeasible(self, default_config):
-        """If a note jump requires speed greater than v_max for all valid hand assignments, is_feasible is False."""
+    def test_excessive_speed_jump_feasible_with_soft_vmax(self, default_config):
+        """With soft v_max penalty, extreme jumps stay feasible and record peak_velocity > v_max."""
         strict_config = SolverConfig()
         strict_config.v_max = 0.00001
         strict_config.left_hand_pos = POS_BTN7
@@ -211,10 +211,11 @@ class TestSolverFeasibility:
         # A jump across the screen in 1ms
         chart = [
             TimedNoteGroup(10.0, [make_tap(10.0, 7, POS_BTN7)]),
-            TimedNoteGroup(11.0, [make_tap(11.0, 3, (0.9239, -0.3827))]),
+            TimedNoteGroup(11.0, [make_tap(11.0, 3, POS_BTN3)]),
         ]
         res = solve(chart, strict_config)
-        assert res.is_feasible is False
+        assert res.is_feasible is True
+        assert res.kinematic_data.peak_velocity > strict_config.v_max
 
     def test_non_positive_beam_width_returns_infeasible(self, default_config):
         """A non-positive beam_width must return infeasible cleanly instead of crashing."""
