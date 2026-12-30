@@ -21,28 +21,37 @@ from mai_solver.hand_solver import (
 from simai_parser import parse_chart, parse_maidata_file
 
 
+def _r2(val: float) -> float:
+    return round(float(val), 2)
+
+
+def _r5(val: float) -> float:
+    return round(float(val), 5)
+
+
 def serialize_config(config: SolverConfig) -> dict[str, Any]:
     return {
         "beam_width": config.beam_width,
-        "v_max": config.v_max,
-        "weight_velocity": config.weight_velocity,
-        "weight_crossover": config.weight_crossover,
-        "weight_jack": config.weight_jack,
-        "weight_side": config.weight_side,
-        "weight_vmax_penalty": config.weight_vmax_penalty,
-        "jack_window": config.jack_window,
+        "v_max": _r5(config.v_max),
+        "weight_velocity": _r2(config.weight_velocity),
+        "weight_crossover": _r2(config.weight_crossover),
+        "weight_jack": _r2(config.weight_jack),
+        "weight_side": _r2(config.weight_side),
+        "weight_vmax_penalty": _r2(config.weight_vmax_penalty),
+        "jack_window": _r2(config.jack_window),
         "top_n_bottlenecks": config.top_n_bottlenecks,
-        "left_hand_pos": list(config.left_hand_pos),
-        "right_hand_pos": list(config.right_hand_pos),
+        "left_hand_pos": [_r2(config.left_hand_pos[0]), _r2(config.left_hand_pos[1])],
+        "right_hand_pos": [_r2(config.right_hand_pos[0]), _r2(config.right_hand_pos[1])],
     }
 
 
 def serialize_bottleneck(window: BottleneckWindow) -> dict[str, Any]:
+    is_vel = window.type.name == "VELOCITY_SPIKE"
     return {
         "type": window.type.name,
-        "start_time_ms": window.start_time_ms,
-        "end_time_ms": window.end_time_ms,
-        "severity": window.severity,
+        "start_time_ms": _r2(window.start_time_ms),
+        "end_time_ms": _r2(window.end_time_ms),
+        "severity": _r5(window.severity) if is_vel else _r2(window.severity),
         "note_count": window.note_count,
         "hand": window.hand,
         "buttons": list(window.buttons),
@@ -52,22 +61,22 @@ def serialize_bottleneck(window: BottleneckWindow) -> dict[str, Any]:
 def serialize_kinematics(data: KinematicData) -> dict[str, Any]:
     return {
         "is_feasible": data.is_feasible,
-        "mean_velocity": data.mean_velocity,
-        "peak_velocity": data.peak_velocity,
-        "crossover_duration_pct": data.crossover_duration_pct,
-        "hand_balance": data.hand_balance,
+        "mean_velocity": _r5(data.mean_velocity),
+        "peak_velocity": _r5(data.peak_velocity),
+        "crossover_duration_pct": _r2(data.crossover_duration_pct),
+        "hand_balance": _r2(data.hand_balance),
         "jack_count": data.jack_count,
         "hold_overlap_count": data.hold_overlap_count,
-        "peak_rolling_nps": data.peak_rolling_nps,
+        "peak_rolling_nps": _r2(data.peak_rolling_nps),
         "bottlenecks": [serialize_bottleneck(w) for w in data.bottlenecks],
     }
 
 
 def serialize_placement(placement: HandPlacement) -> dict[str, Any]:
     return {
-        "time_ms": placement.time,
-        "left_hand_pos": [placement.left_hand_pos[0], placement.left_hand_pos[1]],
-        "right_hand_pos": [placement.right_hand_pos[0], placement.right_hand_pos[1]],
+        "time_ms": _r2(placement.time),
+        "left_hand_pos": [_r2(placement.left_hand_pos[0]), _r2(placement.left_hand_pos[1])],
+        "right_hand_pos": [_r2(placement.right_hand_pos[0]), _r2(placement.right_hand_pos[1])],
         "left_action": placement.left_action.name,
         "right_action": placement.right_action.name,
     }
