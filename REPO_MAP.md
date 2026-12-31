@@ -1,11 +1,11 @@
 # Repository Map: `mai-solver`
 
-**Last Updated:** 2026-12-29
-**Last Commit:** `6409d6a`
+**Last Updated:** 2026-12-30
+**Last Commit:** `c6557f0`
 
 ## High-Level Architecture
 
-`mai-solver` is a hybrid Python and C++17 hand-placement solver for the arcade rhythm game *maimai*. The Python parser (`src/parser/`) ingests `.simai` chart files, maps perimeter buttons (`1–8`) to normalized unit-circle coordinates, and builds chronological `TimedNoteGroup` objects backed by C++ types. The C++17 solver engine (`src/hand_solver/`) runs a beam-pruned Viterbi search with normalized biomechanical cost terms, soft `v_max` overspeed penalties, and local bottleneck diagnostics, exposed to Python via `pybind11` (`mai_solver`). `src/main.py` provides a single-chart JSON CLI, `src/extractor/` downloads and batch-solves corpora into JSONL/Parquet, `src/optimizer/` calibrates cost weights with `differential_evolution` and Group K-Fold CV, and `tests/` covers all subsystems with `pytest`.
+`mai-solver` is a hybrid Python and C++17 hand-placement solver for the arcade rhythm game *maimai*. The Python parser (`src/parser/`) ingests `.simai` chart files, maps perimeter buttons (`1–8`) to normalized unit-circle coordinates, and builds chronological `TimedNoteGroup` objects backed by C++ types. The C++17 solver engine (`src/hand_solver/`) runs a beam-pruned Viterbi search with normalized biomechanical cost terms, soft `v_max` overspeed penalties, and local bottleneck diagnostics, exposed to Python via `pybind11` (`mai_solver`). `src/main.py` provides a single-chart JSON CLI, `src/extractor/` downloads and batch-solves deduplicated corpora into JSONL/Parquet, `src/optimizer/` calibrates cost weights with `differential_evolution` and Group K-Fold CV, `src/llm_training/` builds seed datasets and runs Option A teacher-model distillation for Qwen LoRA coaching fine-tuning, and `tests/` covers all subsystems with `pytest`.
 
 ## Directory Tree
 
@@ -15,18 +15,17 @@ mai-solver/
 ├── .clangd
 ├── .gitignore
 ├── CMakeLists.txt
-├── README.md
-├── REPO_MAP.md
-├── cz.json
-├── plan.md
 ├── pyproject.toml
 ├── pytest.ini
+├── README.md
+├── REPO_MAP.md
 ├── uv.lock
 ├── src/
 │   ├── main.py
 │   ├── extractor/
 │   │   ├── __init__.py
 │   │   ├── batch_solve.py
+│   │   ├── batch_solve_dedup.py
 │   │   ├── download_charts.py
 │   │   └── run_pipeline.py
 │   ├── hand_solver/
@@ -34,6 +33,17 @@ mai-solver/
 │   │   ├── chart_objects.hpp
 │   │   ├── solver.cpp
 │   │   └── solver.hpp
+│   ├── llm_training/
+│   │   ├── build_seed_template.py
+│   │   ├── distill_teacher.py
+│   │   ├── populate_seed_samples.py
+│   │   ├── schema.md
+│   │   ├── select_seed_charts.py
+│   │   ├── user_questions.md
+│   │   └── seed_dataset/
+│   │       ├── assistant_samples.txt
+│   │       ├── seed_charts.jsonl
+│   │       └── seed_template.jsonl
 │   ├── optimizer/
 │   │   ├── __init__.py
 │   │   ├── cost_weights_optimize.py
@@ -47,10 +57,10 @@ mai-solver/
 └── tests/
     ├── __init__.py
     ├── hand_solver/
-    │   ├── __init__.py
-    │   ├── test_penalties.py
-    │   ├── test_solver.py
-    │   └── test_trellis_expansion.py
+        ├── __init__.py
+        ├── test_penalties.py
+        ├── test_solver.py
+        └── test_trellis_expansion.py
     └── parser/
         ├── __init__.py
         ├── test_parser.py
@@ -69,8 +79,6 @@ mai-solver/
 | `CMakeLists.txt` | CMake build script compiling C++17 `pybind11` extension `mai_solver` with `/W4` or `-Wall -Wextra`. | Target: `mai_solver` |
 | `README.md` | One-line repository description. | — |
 | `REPO_MAP.md` | Structured repository file index and architecture summary. | — |
-| `cz.json` | Commitizen configuration (`cz_conventional_commits`, `semver2`, version `0.0.1`). | — |
-| `plan.md` | Six-phase end-to-end roadmap (ingestion, C++ solver, calibration, LLM, web UI, expansion). | — |
 | `pyproject.toml` | Project metadata (`requires-python = ">=3.12"`), runtime deps (`pybind11`, `scipy`), dev deps (`commitizen`, `pytest`), and build backend config. | Build backend: `scikit_build_core.build` |
 | `pytest.ini` | Pytest configuration setting `pythonpath = src/parser src` and `testpaths`. | Test roots: `tests`, `tests/hand_solver`, `tests/parser` |
 | `uv.lock` | Locked dependency graph for `uv`. | — |
@@ -79,7 +87,7 @@ mai-solver/
 
 | Path | Role / Summary | Key Exports / Entry Points |
 | :--- | :--- | :--- |
-| `src/main.py` | CLI and Python helper that parses a `.simai` file, runs the solver, and outputs structured JSON. | `solve_simai_file`, `serialize_config`, `serialize_bottleneck`, `serialize_kinematics`, `serialize_placement`, `main` |
+| `src/main.py` | CLI and Python helper that parses a `.simai` file, runs the solver, and outputs structured JSON (5-decimal velocities, 2-decimal metrics). | `solve_simai_file`, `serialize_config`, `serialize_bottleneck`, `serialize_kinematics`, `serialize_placement`, `build_arg_parser`, `main` |
 
 ### `src/extractor/` (Corpus Download & Batch Solving)
 
@@ -87,6 +95,7 @@ mai-solver/
 | :--- | :--- | :--- |
 | `src/extractor/__init__.py` | Package marker for `src/extractor`. | — |
 | `src/extractor/batch_solve.py` | Recursively solves a directory of `.simai`/`.txt` charts into JSONL and optional Parquet with a level summary table. | `discover_simai_files`, `batch_solve`, `main` |
+| `src/extractor/batch_solve_dedup.py` | Recursively solves all charts under `data/raw` while deduplicating by `(song_id, difficulty, chart_hash)` into JSONL/Parquet. | `discover_simai_files`, `batch_solve_dedup`, `build_arg_parser`, `main` |
 | `src/extractor/download_charts.py` | Concurrently downloads raw `maidata.txt`/`.simai` chart files from a GitHub repo via the Git Trees API. | `list_simai_paths`, `download_charts`, `main` |
 | `src/extractor/run_pipeline.py` | One-command pipeline wrapper running `download_charts` followed by `batch_solve`. | `main` |
 
@@ -98,6 +107,20 @@ mai-solver/
 | `src/hand_solver/chart_objects.hpp` | C++ data structures representing chart notes and timestamped note groups. | `NoteType`, `NoteEvent`, `TimedNoteGroup` |
 | `src/hand_solver/solver.cpp` | Normalized biomechanical costs (including soft `v_max` and `side_penalty`), trellis expansion, Viterbi beam search (`std::nth_element`), kinematics, and bottleneck extraction. | `transition_cost`, `crossover_penalty`, `jack_penalty`, `side_penalty`, `compute_total_cost`, `expand_trellis`, `extract_bottlenecks`, `compute_kinematics`, `solver` |
 | `src/hand_solver/solver.hpp` | Declarations for solver config, left-first `HandPlacement`, bottleneck diagnostics, telemetry, trellis nodes, and solver API. | `SolverConfig`, `HandAction`, `HandPlacement`, `BottleneckType`, `BottleneckWindow`, `KinematicData`, `SolverOutput`, `TrellisNode` |
+
+### `src/llm_training/` (Phase 4 Coaching Dataset & Teacher Distillation)
+
+| Path | Role / Summary | Key Exports / Entry Points |
+| :--- | :--- | :--- |
+| `src/llm_training/build_seed_template.py` | Strips internal fields from `seed_charts.jsonl` and builds schema-compliant `full_chart`/`single_window` prompt templates. | `build_full_chart_telemetry`, `build_single_window_telemetry`, `build_seed_templates`, `main` |
+| `src/llm_training/distill_teacher.py` | Option A teacher-model distillation pipeline (stratified sampling, rotating few-shot + 6 tones, strict grounding gate, resume, song-level split). | `sample_distillation_tasks`, `validate_strict_grounding`, `build_teacher_messages`, `call_openai_compatible_chat`, `split_dataset_option_a`, `main` |
+| `src/llm_training/populate_seed_samples.py` | Converts telemetry `ms -> s`, buckets velocities into `SpeedTier` enum, populates seed Q&A rows, and validates format/grounding. | `SpeedTier`, `classify_peak_speed`, `classify_mean_speed`, `ms_to_s`, `generate_full_chart_answer`, `generate_single_window_answer`, `validate_row`, `populate_templates`, `main` |
+| `src/llm_training/schema.md` | Instruction-tuning chat schema, fixed `system` prompt, task types, and grounding rules for Qwen LoRA. | — |
+| `src/llm_training/select_seed_charts.py` | Selects 50 diverse unique-song charts across difficulty levels and bottleneck types from `solved_all_dedup.jsonl`. | `parse_numeric_level`, `bottleneck_types`, `select_seed_charts`, `main` |
+| `src/llm_training/user_questions.md` | Varied user prompt templates grouped under `Full Chart Questions` and `Single Window Questions`. | — |
+| `src/llm_training/seed_dataset/assistant_samples.txt` | Plain-text export of all 50 seed assistant coaching responses for quick review. | — |
+| `src/llm_training/seed_dataset/seed_charts.jsonl` | 50 stratified solved seed charts spanning Lv 3.0–15.0. | — |
+| `src/llm_training/seed_dataset/seed_template.jsonl` | 50 populated gold seed chat examples (36 tone-varied hand rewrites + 14 grounded drafts) used as few-shot exemplars and train rows. | — |
 
 ### `src/optimizer/` (Cost Weight Calibration)
 
