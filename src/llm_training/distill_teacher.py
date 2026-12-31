@@ -7,7 +7,6 @@ import json
 import os
 from pathlib import Path
 import random
-import re
 import sys
 import threading
 import time
@@ -26,10 +25,10 @@ from build_seed_template import (  # noqa: E402
     build_full_chart_telemetry,
     build_single_window_telemetry,
 )
+from eval_responses import validate_strict_grounding  # noqa: E402
 from populate_seed_samples import (  # noqa: E402
     SYSTEM_PROMPT,
     _convert_telemetry,
-    validate_row,
 )
 
 DEFAULT_SOLVED_JSONL = Path("data/processed/solved_all_dedup.jsonl")
@@ -45,10 +44,6 @@ COACHING_TONES = (
     "Direct and no-nonsense breakdown: punchy, concise, zero fluff.",
     "High-energy hype coach: motivating boss-chart energy while staying grounded and practical.",
 )
-
-_TIME_RE = re.compile(r"\b(\d+(?:\.\d+)?)s\b")
-_NPS_RE = re.compile(r"\b(\d+(?:\.\d+)?)\s+notes per second\b", re.IGNORECASE)
-_BTN_LIST_RE = re.compile(r"\[(\d+(?:\s*,\s*\d+)*)\]")
 
 
 def parse_level_float(level_raw: Any) -> float | None:
@@ -217,62 +212,6 @@ def sample_distillation_tasks(
         )
 
     return tasks
-
-
-def validate_strict_grounding(row: dict[str, Any]) -> list[str]:
-    """Run format/style validation plus strict timestamp, button, and NPS grounding checks."""
-    errors = validate_row(row)
-    asst = row["messages"][2]["content"]
-    tel = row["telemetry"]
-    ttype = row["task_type"]
-
-    if ttype == "full_chart":
-        kin = tel["kinematic_data"]
-        bns = kin.get("bottlenecks", [])
-        allowed_nps: set[float] = {float(kin["peak_rolling_nps"])}
-    else:
-        bns = [tel["bottleneck"]]
-        allowed_nps = set()
-
-    allowed_times: set[float] = set()
-    allowed_buttons: set[int] = set()
-    for b in bns:
-        allowed_times.add(float(b["start_time_s"]))
-        allowed_times.add(float(b["end_time_s"]))
-        # Also allow duration delta (e.g., 0.08s or crossover severity in seconds)
-        allowed_times.add(round(float(b["end_time_s"]) - float(b["start_time_s"]), 2))
-        if b["type"] == "CROSSOVER_WINDOW":
-            allowed_times.add(float(b["severity"]))
-        elif b["type"] == "NPS_BURST":
-            allowed_nps.add(float(b["severity"]))
-        for btn in b.get("buttons", []):
-            allowed_buttons.add(int(btn))
-
-    # Check cited timestamps (exact within 0.02s; whole-second approximations allowed if matching an integer second in JSON)
-    for m in _TIME_RE.finditer(asst):
-        raw_num = m.group(1)
-        val = float(raw_num)
-        exact_ok = any(abs(val - t) <= 0.02 for t in allowed_times)
-        approx_ok = ("." not in raw_num) and any(int(t) == int(val) for t in allowed_times)
-        if not (exact_ok or approx_ok):
-            errors.append(f"ungrounded timestamp {raw_num}s")
-
-    # Check cited notes-per-second values
-    for m in _NPS_RE.finditer(asst):
-        val = float(m.group(1))
-        if allowed_nps and not any(abs(val - n) <= 0.05 for n in allowed_nps):
-            errors.append(f"ungrounded notes-per-second value {val}")
-
-    # Check cited button lists
-    for m in _BTN_LIST_RE.finditer(asst):
-        btns = [int(x.strip()) for x in m.group(1).split(",")]
-        for btn in btns:
-            if btn < 1 or btn > 8:
-                errors.append(f"invalid button number {btn}")
-            elif allowed_buttons and btn not in allowed_buttons:
-                errors.append(f"ungrounded button {btn} in [{m.group(1)}]")
-
-    return errors
 
 
 def build_teacher_messages(
