@@ -231,7 +231,16 @@ def main() -> None:
     model = get_peft_model(model, lora_config)
     model.print_trainable_parameters()
 
-    # Handle eval_strategy vs evaluation_strategy rename across transformers versions
+    import inspect
+    import math
+
+    steps_per_epoch = math.ceil(len(train_data) / (args.batch_size * args.grad_accum))
+    total_steps = max(1, math.ceil(steps_per_epoch * args.epochs))
+    warmup_steps = max(1, int(round(total_steps * args.warmup_ratio)))
+
+    # Handle transformers v4/v5 TrainingArguments parameter differences cleanly
+    sig_params = inspect.signature(TrainingArguments.__init__).parameters
+    eval_key = "eval_strategy" if "eval_strategy" in sig_params else "evaluation_strategy"
     train_args_kwargs: dict[str, Any] = {
         "output_dir": str(args.output_dir / "checkpoints"),
         "num_train_epochs": args.epochs,
@@ -240,11 +249,13 @@ def main() -> None:
         "gradient_accumulation_steps": args.grad_accum,
         "learning_rate": args.lr,
         "lr_scheduler_type": "cosine",
-        "warmup_ratio": args.warmup_ratio,
+        "warmup_steps": warmup_steps,
         "optim": "paged_adamw_8bit",
         "weight_decay": 0.01,
         "logging_steps": 10,
+        eval_key: "steps",
         "eval_steps": args.save_steps,
+        "save_strategy": "steps",
         "save_steps": args.save_steps,
         "save_total_limit": 2,
         "load_best_model_at_end": True,
@@ -256,10 +267,7 @@ def main() -> None:
         "report_to": "none",
         "seed": args.seed,
     }
-    try:
-        training_args = TrainingArguments(eval_strategy="steps", save_strategy="steps", **train_args_kwargs)
-    except TypeError:
-        training_args = TrainingArguments(evaluation_strategy="steps", save_strategy="steps", **train_args_kwargs)
+    training_args = TrainingArguments(**train_args_kwargs)
 
     trainer = Trainer(
         model=model,
