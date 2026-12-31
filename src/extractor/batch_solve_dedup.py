@@ -11,14 +11,13 @@ import time
 from typing import Any
 
 _SRC_DIR = Path(__file__).resolve().parents[1]
-for _p in (_SRC_DIR, _SRC_DIR / "parser"):
-    if str(_p) not in sys.path:
-        sys.path.insert(0, str(_p))
+if str(_SRC_DIR) not in sys.path:
+    sys.path.insert(0, str(_SRC_DIR))
 
-from main import serialize_kinematics, serialize_placement
+from cli import serialize_kinematics, serialize_placement
 from mai_solver.chart_objects import NoteType
 from mai_solver.hand_solver import SolverConfig, solve
-from simai_parser import parse_chart, parse_maidata_file
+from parser.simai_parser import parse_chart, parse_maidata_file
 
 DEFAULT_IN_DIR = Path("data/raw")
 DEFAULT_OUT_JSONL = Path("data/processed/solved_all_dedup.jsonl")

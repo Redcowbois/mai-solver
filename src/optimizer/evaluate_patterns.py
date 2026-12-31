@@ -4,10 +4,10 @@ import sys
 from typing import Callable
 
 _SRC_DIR = Path(__file__).resolve().parents[1]
-if str(_SRC_DIR / "parser") not in sys.path:
-    sys.path.insert(0, str(_SRC_DIR / "parser"))
+if str(_SRC_DIR) not in sys.path:
+    sys.path.insert(0, str(_SRC_DIR))
 
-from geometry_transformation import PRECOMPUTED_PERIMETER_CANDIDATES
+from parser.geometry_transformation import PRECOMPUTED_PERIMETER_CANDIDATES
 from mai_solver.chart_objects import (
     NoteEvent,
     NoteType,

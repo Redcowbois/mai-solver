@@ -9,11 +9,10 @@ import time
 from typing import Any
 
 _SRC_DIR = Path(__file__).resolve().parents[1]
-for _p in (_SRC_DIR, _SRC_DIR / "parser"):
-    if str(_p) not in sys.path:
-        sys.path.insert(0, str(_p))
+if str(_SRC_DIR) not in sys.path:
+    sys.path.insert(0, str(_SRC_DIR))
 
-from main import solve_simai_file
+from cli import solve_simai_file
 from mai_solver.hand_solver import SolverConfig
 
 DEFAULT_IN_DIR = Path("data/raw/corpus")

@@ -7,8 +7,8 @@ import sys
 from typing import Any
 
 _SRC_DIR = Path(__file__).resolve().parent
-if str(_SRC_DIR / "parser") not in sys.path:
-    sys.path.insert(0, str(_SRC_DIR / "parser"))
+if str(_SRC_DIR) not in sys.path:
+    sys.path.insert(0, str(_SRC_DIR))
 
 from mai_solver.chart_objects import NoteType
 from mai_solver.hand_solver import (
@@ -18,7 +18,7 @@ from mai_solver.hand_solver import (
     SolverConfig,
     solve,
 )
-from simai_parser import parse_chart, parse_maidata_file
+from parser.simai_parser import parse_chart, parse_maidata_file
 
 
 def _r2(val: float) -> float:
