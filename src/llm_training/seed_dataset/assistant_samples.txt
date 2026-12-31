@@ -1,0 +1,602 @@
+=== [01] single_window | Lv 3.0 | 不機嫌なスリーカード[dx]__himehina ===
+### Section Analysis
+From 100.31s to 100.92s on this level 3.0 chart, your left hand moves once across buttons [1, 5] at a `very slow` pace. There is plenty of time—this is strictly about clean placement, not speed.
+
+### Execution & Practice Tip
+- Move your left hand directly from button 1 to button 5 without rushing.
+- Wait for the beat and land cleanly at 100.92s.
+
+=== [02] full_chart | Lv 3.0 | 秒針を噛む[dx]__ずっと真夜中でいいのに。 ===
+### Difficulty Overview
+This level 3.0 chart has 121 taps and 6 holds, and stays evenly split between both hands with a hand balance of 0.49. This is a gentle, approachable chart with `very slow` average speed and `slow` peak speed, topping out at 4 notes per second, with no arm crossovers, no jacks, and 3 overlapping holds.
+
+### Key Bottlenecks
+- **Speed Spike from 142.62s to 143.08s with your left hand across buttons [5, 1]:** This is one of the quickest transitions in the chart, still rated `slow` and comfortable to reach.
+- **Fast Burst from 150.46s to 151.38s with both hands across buttons [5, 4, 5, 4]:** Note density peaks at 4 notes per second across 4 notes, keeping a relaxed and readable pace.
+- **Speed Spike from 146.31s to 146.77s with your right hand across buttons [2, 8]:** This is one of the quickest transitions in the chart, still rated `very slow` and comfortable to reach.
+- **Speed Spike from 126.46s to 127.38s with your right hand across buttons [4, 8]:** This is one of the quickest transitions in the chart, still rated `very slow` and comfortable to reach.
+
+### Practice Focus
+1. Focus on clean tap timing and relaxed hand positioning across the 4 notes per second sections.
+2. Keep steady pressure through the 3 overlapping holds while keeping your free hand relaxed.
+
+=== [03] single_window | Lv 4.0 | rush-hour[dx]__litmus* ===
+### Section Analysis
+Between 121.34s and 122.14s on this level 4.0 chart, a fast burst packs 4 notes at 4 notes per second across buttons [8, 7, 2] using both hands.
+
+### Execution & Practice Tip
+- Keep a steady, relaxed alternating rhythm through the 4 notes on buttons [8, 7, 2] at 4 notes per second.
+- Focus on consistent timing and light taps rather than hitting harder during the burst.
+
+=== [04] full_chart | Lv 5.0 | folern[dx]__ぬゆり ===
+### Difficulty Overview
+This level 5.0 chart has 159 taps and 8 holds, and stays evenly split between both hands with a hand balance of 0.48. This is a gentle, approachable chart with `very slow` average speed and `slow` peak speed, topping out at 6 notes per second, with no arm crossovers, no jacks, and 4 overlapping holds.
+
+### Key Bottlenecks
+- **Speed Spike from 93.9s to 94.2s with your right hand across buttons [8, 4]:** This is one of the quickest transitions in the chart, still rated `slow` and comfortable to reach.
+- **Fast Burst from 103.2s to 103.8s with both hands across buttons [5, 4, 5, 4, 5, 4]:** Note density peaks at 6 notes per second across 6 notes, keeping a relaxed and readable pace.
+- **Speed Spike from 116.1s to 116.4s with your left hand across buttons [5, 1]:** This is one of the quickest transitions in the chart, still rated `slow` and comfortable to reach.
+- **Speed Spike from 83.4s to 84.0s with your left hand across buttons [8, 4]:** This is one of the quickest transitions in the chart, still rated `very slow` and comfortable to reach.
+
+### Practice Focus
+1. Lock in steady timing across the 6 notes per second peak sections before pushing speed.
+2. Keep steady pressure through the 4 overlapping holds while keeping your free hand relaxed.
+
+=== [05] full_chart | Lv 5.0 | 脳漿炸裂ガール[sd]__れるりり ===
+### Difficulty Overview
+This level 5.0 chart has 90 taps and 26 holds, and stays evenly split between both hands with a hand balance of 0.48. This is a gentle, approachable chart with `very slow` average speed and `very slow` peak speed, topping out at 4 notes per second, with no arm crossovers, no jacks, and 3 overlapping holds.
+
+### Key Bottlenecks
+- **Speed Spike from 97.94s to 98.71s with your left hand across buttons [6, 1]:** This is one of the quickest transitions in the chart, still rated `very slow` and comfortable to reach.
+- **Fast Burst from 101.03s to 101.81s with both hands across buttons [8, 1, 8]:** Note density peaks at 4 notes per second across 4 notes, keeping a relaxed and readable pace.
+- **Speed Spike from 78.97s to 79.74s with your left hand across buttons [8, 5]:** This is one of the quickest transitions in the chart, still rated `very slow` and comfortable to reach.
+- **Speed Spike from 68.52s to 68.9s with your right hand across buttons [2, 3]:** This is one of the quickest transitions in the chart, still rated `very slow` and comfortable to reach.
+
+### Practice Focus
+1. Focus on clean tap timing and relaxed hand positioning across the 4 notes per second sections.
+2. Keep steady pressure through the 3 overlapping holds while keeping your free hand relaxed.
+
+=== [06] single_window | Lv 6.5 | ばかみたい【taxi_driver_edition】[dx]__桐生一馬(黒田崇矢) ===
+### Section Analysis
+From 87.16s to 87.57s on this level 6.5 chart, this is one of the quickest transitions in the chart, moving your right hand across buttons [4, 8] at a `slow` pace.
+
+### Execution & Practice Tip
+- Take a direct, relaxed path across buttons [4, 8] with your right hand—there is no need to rush the motion.
+- Focus on landing cleanly on the beat at 87.57s rather than swinging fast.
+
+=== [07] full_chart | Lv 7.0 | うい麦畑でつかまえて[dx]__しぐれうい ===
+### Difficulty Overview
+Good news—stamina, speed, and crossovers are all pretty gentle on this level 7.0 chart. Across 313 taps and 16 holds, both your average speed and peak speed stay `slow`, note density caps out at 6 notes per second, and your workload sits dead even at a 0.5 hand balance. You also get zero arm crossovers, zero jacks, and zero overlapping holds, so nothing here is trying to ambush you.
+
+### Key Bottlenecks
+- **Fast Burst from 101.43s to 102.14s with both hands across buttons [5, 4, 5, 4, 6, 3]:** This 6-note stretch is the busiest spot at 6 notes per second, so just let your hands trade taps evenly.
+- **Speed Spike from 40.36s to 40.71s with your right hand across buttons [4, 8]:** Even as one of the quickest transitions in the chart, it stays `slow` and gives you plenty of breathing room.
+- **Speed Spike from 34.64s to 35.0s with your left hand across buttons [5, 1]:** Another `slow` cross-panel reach that feels smooth as long as you keep your arm relaxed.
+- **Speed Spike from 66.07s to 66.43s with your left hand across buttons [4, 7]:** A light `slow` shift on your left side—nothing to rush.
+
+### Practice Focus
+1. Treat the 6 notes per second burst at 101.43s as a rhythm check rather than a speed test—keep your taps light and even.
+2. Stay loose on the wider reaches like buttons [4, 8] and [5, 1] so your timing lands right on the beat.
+
+=== [08] full_chart | Lv 7.0 | 命に嫌われている[dx]__カンザキイオリ ===
+### Difficulty Overview
+This level 7.0 chart is a clean fundamentals workout built around 268 taps, 20 holds, and a near-even 0.48 hand balance. Both average and peak hand speeds stay `slow`, there are no jacks or overlapping holds, and crossovers barely appear at 0.45% of the chart. Your main training target is holding steady timing through 7 notes per second bursts while handling one short crossover cleanly.
+
+### Key Bottlenecks
+- **Fast Burst from 68.1s to 69.0s with both hands across buttons [5, 4, 5, 4, 6, 3]:** Hits 7 notes per second over 7 notes—keep your left-right cadence locked in.
+- **Fast Burst from 116.1s to 117.0s with both hands across buttons [3, 5, 4, 5, 4, 6, 3]:** Another 7-note run at 7 notes per second that rewards clean alternation right after the crossover.
+- **Arm Crossover from 113.4s to 114.0s with both hands across buttons [8, 6]:** A quick 0.6s crossover across 2 notes—execute it smoothly and reset immediately.
+- **Speed Spike from 55.5s to 55.8s with your right hand across buttons [4, 8]:** Rated `slow`, making it a good checkpoint for direct, efficient hand travel.
+
+### Practice Focus
+1. Warm up alternating accuracy at 7 notes per second so the bursts at 68.1s and 116.1s feel automatic.
+2. Drill the transition from the 0.6s crossover at 113.4s straight into the 116.1s burst so your hands reset cleanly.
+3. Keep your travel paths compact on the `slow` reaches across buttons [4, 8] and [1, 5] to lock in consistent accuracy.
+
+=== [09] single_window | Lv 7.7 | バベル[dx]__いよわ_feat.重音テト ===
+### Section Analysis
+Between 137.87s and 138.13s on this level 7.7 chart, your right hand executes a single transition across buttons [5, 8] rated `slow`. Because the required travel speed is low, accuracy drops here usually stem from over-swinging the forearm or initiating the reach late rather than hitting a physical speed ceiling.
+
+### Execution & Practice Tip
+- Track a direct, low-arc path from button 5 to button 8 with your right hand so you eliminate unnecessary lift.
+- Anchor your timing on the 138.13s landing by starting the glide smoothly right after releasing button 5.
+
+=== [10] full_chart | Lv 7.8 | lose_control[dx]__massive_new_krew ===
+### Difficulty Overview
+This level 7.8 chart has 171 taps and 46 holds, and stays evenly split between both hands with a hand balance of 0.47. This is a gentle, approachable chart with `medium` average speed and `slow` peak speed, topping out at 6 notes per second, with no arm crossovers, no jacks, and 17 overlapping holds.
+
+### Key Bottlenecks
+- **Speed Spike from 97.6s to 98.0s with your left hand across buttons [4, 8]:** This is one of the quickest transitions in the chart, still rated `slow` and comfortable to reach.
+- **Fast Burst from 38.8s to 39.6s with both hands across buttons [7, 2, 6, 3, 5, 4]:** Note density peaks at 6 notes per second across 6 notes, keeping a relaxed and readable pace.
+- **Speed Spike from 102.4s to 102.8s with your left hand across buttons [6, 1]:** This is one of the quickest transitions in the chart, still rated `slow` and comfortable to reach.
+- **Speed Spike from 99.2s to 99.6s with your left hand across buttons [7, 4]:** This is one of the quickest transitions in the chart, still rated `slow` and comfortable to reach.
+
+### Practice Focus
+1. Lock in steady timing across the 6 notes per second peak sections before pushing speed.
+2. Keep steady pressure through the 17 overlapping holds while keeping your free hand relaxed.
+
+=== [11] single_window | Lv 8.0 | [x][dx]__blacklolita ===
+### Section Analysis
+Between 137.0s and 137.33s on this level 8.0 chart, your left hand makes a single `slow` transition across buttons [8, 5]. The timing window is generous, so sloppy accuracy here comes from drifting off-line rather than lack of speed.
+
+### Execution & Practice Tip
+- Cut straight from button 8 down to button 5 with your left hand—no wide arc.
+- Keep your tap relaxed and square on the 137.33s beat.
+
+=== [12] full_chart | Lv 8.2 | blue_zone[dx]__tatsh_x_naoki ===
+### Difficulty Overview
+Mechanically, this level 8.2 chart is neither jack-heavy nor crossover-heavy—it logs 0 jacks and only 0.95% crossover time across 333 taps and 24 holds. Load is distributed symmetrically at a 0.5 hand balance, with `medium` average speed, `slow` peak transitions, 7 overlapping holds, and a 10 notes per second density ceiling that drives the primary rhythmic workload.
+
+### Key Bottlenecks
+- **Fast Burst from 114.64s to 115.54s with both hands across buttons [6, 5, 4, 5, 4, 5, 4, 5] and continuing across 9 total hits:** Reaches 10 notes per second over 10 notes, emphasizing steady alternating timing across adjacent buttons.
+- **Speed Spike from 112.5s to 112.86s with your right hand across buttons [3, 8]:** One of the quickest transitions in the chart, though still rated `slow` and well within comfortable reach.
+- **Arm Crossover from 84.29s to 84.64s with both hands across buttons [6]:** A brief 0.36s crossover over 1 note that requires only a minimal shoulder adjustment.
+- **Fast Burst from 64.29s to 65.18s with both hands across buttons [8, 1, 8, 1, 8, 1, 7, 2] and continuing across 10 total hits:** A second 10 notes per second pocket testing symmetric upper-ring alternation.
+
+### Practice Focus
+1. Prioritize even left-right timing at 10 notes per second during the 64.29s and 114.64s bursts to keep wrist tension low.
+2. Maintain consistent anchor pressure through the 7 overlapping holds so your free hand stays mechanically crisp.
+3. Use compact travel lines on the `slow` cross-ring shifts like buttons [3, 8] and [6, 1].
+
+=== [13] single_window | Lv 8.3 | endless,_sleepless_night[sd]__samfree_feat.(v)・∀・(v)かにぱん。(a-one) ===
+### Section Analysis
+From 45.82s to 46.55s on this level 8.3 chart, both hands handle a 6-note burst at 6 notes per second across buttons [6, 3, 7, 2, 8, 1]. The speed is moderate; what trips players up is jumping cleanly between opposite pairs of buttons without losing rhythm.
+
+### Execution & Practice Tip
+- Alternate left and right cleanly across [6, 3, 7, 2, 8, 1] and keep your eyes tracking the upward progression.
+- Keep taps light and even—don't rush the 6 notes per second pace.
+
+=== [14] full_chart | Lv 8.6 | go!!![sd]__flow_/_「naruto」[cover] ===
+### Difficulty Overview
+To push your score on this level 8.6 chart, treat it as a precision exercise. You have 279 taps, 37 holds, a balanced 0.48 hand split, `medium` average and peak speeds, and a modest 6 notes per second ceiling. Crossovers sit at just 0.44%, there are no overlapping holds, and only 6 jacks appear—so accuracy gains come from tightening up a few specific transitions.
+
+### Key Bottlenecks
+- **Speed Spike from 49.44s to 49.66s with your left hand across buttons [4, 7]:** A `medium` jump on your left side—keep the hand travel direct and crisp.
+- **Fast Burst from 59.28s to 60.18s with both hands across buttons [7, 6, 3, 4, 1, 2]:** Six notes at 6 notes per second; lock in even spacing from the first tap to the last.
+- **Arm Crossover from 53.69s to 54.14s with both hands across buttons [6]:** A brief 0.45s crossover across 2 notes—hit cleanly and return straight to neutral.
+- **Jack Cluster from 61.52s to 61.63s with your left hand on buttons [5]:** Two quick hits with 1 repeat; use a light wrist snap to avoid early or late misses.
+
+### Practice Focus
+1. Lock down clean timing on the 6 notes per second bursts at 9.17s, 50.34s, and 59.28s.
+2. Drill the `medium` left-hand transition at 49.44s so your arm moves on beat rather than lunging late.
+3. Clean up the 6 scattered jacks with light, consistent wrist control.
+
+=== [15] full_chart | Lv 9.0 | ≠彡"/了→[dx]__水野健治 ===
+### Difficulty Overview
+You've got a fun, lively level 9.0 chart here—405 taps and 60 holds split right down the middle at a 0.49 hand balance. Even though average hand speed sits at `medium` and density tops out at 12 notes per second, your peak transitions stay `slow`, so nothing requires frantic arm flinging. The main spice comes from 28 jacks, 15 overlapping holds, and a light 1.83% crossover share.
+
+### Key Bottlenecks
+- **Fast Burst from 139.19s to 140.14s with both hands across buttons [4, 3, 1, 2, 1, 2, 8, 3] and continuing across 10 total hits:** Right near the finish, 12 notes roll in at 12 notes per second—stay relaxed and let your hands alternate smoothly.
+- **Jack Cluster from 140.0s to 140.27s with your left hand on buttons [8]:** A quick 3-hit cluster with 2 consecutive repeats tucked into that ending stretch, so keep your wrist light.
+- **Arm Crossover from 27.3s to 28.11s with both hands across buttons [6, 8, 7]:** A brief 0.81s crossover across 3 notes early on that feels comfortable once you anticipate the reach.
+- **Speed Spike from 25.14s to 25.41s with your left hand across buttons [5, 1]:** Rated `slow`, so just take a direct path without rushing.
+
+### Practice Focus
+1. Loop the ending from 137.84s through 140.81s so the 12 notes per second bursts and back-to-back jacks feel calm instead of hectic.
+2. Keep gentle, steady pressure on the 15 overlapping holds while letting your tapping hand float lightly.
+3. Practice the 0.81s crossover at 27.3s a couple of times so your arms glide right back to neutral.
+
+=== [16] single_window | Lv 9.2 | butter-fly[sd]__和田光司_[cover] ===
+### Section Analysis
+From 24.53s to 25.62s on this level 9.2 chart, you execute a 1.09s arm crossover covering 3 notes across buttons [4, 3, 2] with both hands. Because the window lasts just over a second, posture and a planned exit matter more than raw speed.
+
+### Execution & Practice Tip
+- Stagger your forearms slightly in height across buttons [4, 3, 2] so your hands stay clear of each other for the full 1.09s.
+- Rehearse the final tap and immediate uncross at 25.62s so you reset to neutral without dropping the next beat.
+
+=== [17] full_chart | Lv 9.8 | どぅーまいべすと！[dx]__キノシタ ===
+### Difficulty Overview
+The solver data is clear on this level 9.8 chart: speed isn't the bottleneck, hold management and 10 notes per second bursts are. Across 379 taps and 67 holds at an even 0.5 hand balance, average speed is `medium`, peak speed stays `slow`, crossovers are tiny at 0.21%, and there are only 2 jacks—but you face 23 overlapping holds.
+
+### Key Bottlenecks
+- **Fast Burst from 82.97s to 83.91s with both hands across buttons [8, 2, 7, 1, 8, 2, 7, 1] and continuing across 10 total hits:** Hits 10 notes per second over 10 notes—the primary accuracy check.
+- **Speed Spike from 44.3s to 44.53s with your left hand across buttons [7, 4]:** Rated `slow`, easily reachable with a direct line.
+- **Arm Crossover from 77.58s to 77.81s with both hands across buttons [5, 7]:** A tiny 0.23s crossover over 2 notes.
+- **Jack Cluster from 40.66s to 40.78s with your left hand on buttons [6]:** Just 2 hits with 1 repeat, mirrored on your right hand at button [3].
+
+### Practice Focus
+1. Lock in steady alternation across the 10 notes per second bursts at 71.25s, 75.0s, and 82.97s.
+2. Keep firm, calm pressure on the 23 overlapping holds so your tapping hand doesn't mistime.
+3. Tap the 2 jacks lightly at 40.66s and move on.
+
+=== [18] full_chart | Lv 10.0 | 全世界共通リズム感テスト[sd]__☆リズムに合わせてボタンを叩き達成率を競うゲームです☆ ===
+### Difficulty Overview
+From a biomechanical standpoint, this level 10.0 chart places almost zero travel demand on your arms: 129 taps, 0 holds, `very slow` average and peak speeds, 0.0% crossover time, 0 jacks, and a peak density of just 3 notes per second. However, the solver assigns a 0.0 hand balance—putting the entire tap load on your right side—so any choke comes from timing drift or single-side impatience rather than speed.
+
+### Key Bottlenecks
+- **Fast Burst from 45.5s to 46.5s with both hands on buttons [1]:** Density peaks at just 3 notes per second over 3 notes, testing pure internal pulse.
+- **Fast Burst from 41.5s to 42.5s with both hands on buttons [1]:** Another 3-note window at 3 notes per second where rushing early is the main failure mode.
+- **Fast Burst from 43.0s to 44.0s with both hands on buttons [1]:** A third identical 3 notes per second pocket on button [1] requiring steady subdivision.
+
+### Practice Focus
+1. Keep your right-hand motion minimal and consistent on button [1] since hand balance sits at 0.0.
+2. Focus on internal rhythm and relaxed tap timing across the 3 notes per second windows rather than anticipating early.
+
+=== [19] single_window | Lv 10.2 | どんぐりgame[dx]__こっちのけんと ===
+### Section Analysis
+From 69.46s to 69.69s on this level 10.2 chart, this is one of the quickest transitions in the chart, moving your right hand across buttons [2, 5] at a `medium` pace.
+
+### Execution & Practice Tip
+- Take a direct, relaxed path across buttons [2, 5] with your right hand—there is no need to rush the motion.
+- Focus on landing cleanly on the beat at 69.69s rather than swinging fast.
+
+=== [20] full_chart | Lv 10.2 | ぱくぱく☆がーる[dx]__曲：齋藤大／歌：珠洲島_有栖(cv：長縄_まりあ) ===
+### Difficulty Overview
+This level 10.2 chart has 367 taps and 81 holds, and stays evenly split between both hands with a hand balance of 0.51. It runs at a manageable `medium` average pace with `medium` peak speed and a 10 notes per second peak, with 1.09% crossover time, 10 jacks, and 25 overlapping holds.
+
+### Key Bottlenecks
+- **Speed Spike from 28.51s to 28.76s with your right hand across buttons [1, 5]:** This is one of the quickest transitions in the chart, still rated `medium` and comfortable to reach.
+- **Fast Burst from 161.16s to 162.15s with both hands across buttons [1, 8, 7, 2, 7, 2, 6, 3] and continuing across 10 total hits:** This moderately dense stream runs at 10 notes per second across 10 notes and calls for steady rhythm control.
+- **Arm Crossover from 71.65s to 71.9s with both hands across buttons [2, 4]:** This brief 0.25s crossover spans 2 notes and asks for a smooth return back to neutral.
+- **Jack Cluster from 105.12s to 105.45s with your left hand on buttons [5]:** This rapid same-button cluster chains 2 consecutive jack repeats across 3 hits, calling for light wrist bounce or planned hand alternation.
+
+### Practice Focus
+1. Lock in steady timing across the 10 notes per second peak sections before pushing speed.
+2. Drill light single-hand control or planned hand-switching for the 10 jack hits so your accuracy stays consistent.
+3. Keep steady pressure through the 25 overlapping holds while keeping your free hand relaxed.
+
+=== [21] single_window | Lv 11.0 | アンバークロニクル[dx]__しーけー_feat.ricono ===
+### Section Analysis
+Honestly, the 62.66s to 62.81s window on this level 11.0 chart catches people off guard because it's a sneaky `medium` speed spike asking your left hand to hop from button 7 over to button 5 in just a split second. It's only 1 transition across buttons [7, 5], so if you wait until the last moment to move, your left hand ends up scrambling and dropping accuracy.
+
+### Execution & Practice Tip
+- Start drifting your left hand toward button 5 the instant you tap button 7—don't let your hand linger.
+- Keep the motion short and snappy instead of swinging wide, and aim to land clean right on the beat at 62.81s.
+
+=== [22] full_chart | Lv 11.9 | ようこそジャパリパークへ[dx]__どうぶつビスケッツ×ppp「けものフレンズ」 ===
+### Difficulty Overview
+Honestly, this level 11.9 chart leans way more toward a tech and movement check than a pure stamina grind. You're looking at 285 taps, 29 holds, zero jacks, and a chill 10 notes per second cap with a 0.53 hand balance. What keeps you busy is the `fast` average and peak hand speed, 4.74% crossover time, and 8 overlapping holds.
+
+### Key Bottlenecks
+- **Speed Spike from 14.38s to 14.47s with your right hand across buttons [4, 2]:** A `fast` right-hand hop early in the song—stay snappy so you don't fall behind the opening groove.
+- **Fast Burst from 44.82s to 45.71s with both hands across buttons [7, 8, 1, 7, 2, 6, 3, 5] and continuing across 9 total hits:** The busiest pocket hits 10 notes per second across 10 notes, so just trade taps smoothly.
+- **Arm Crossover from 68.82s to 70.76s with both hands across buttons [3, 4]:** A sneaky 1.94s crossover over 2 notes—keep your arms loose so it doesn't feel awkward.
+- **Speed Spike from 12.26s to 12.35s with your left hand across buttons [5, 7]:** Another quick `fast` snap right before the 14.38s stretch.
+
+### Practice Focus
+1. Keep your hand travel super compact on those `fast` early jumps at 12.26s and 14.38s.
+2. Get comfy with the 4.74% crossover sections—especially holding your chill during the 1.94s stretch at 68.82s.
+3. Stay steady on the 8 overlapping holds while cruising through the 10 notes per second bursts.
+
+=== [23] single_window | Lv 12.2 | luminaria[dx]__lime ===
+### Section Analysis
+Between 17.84s and 18.77s on this level 12.2 chart, a fast burst packs 10 notes at 10 notes per second across buttons [6, 3, 1, 2, 1, 8, 3, 7] and continuing across 9 total hits using both hands.
+
+### Execution & Practice Tip
+- Keep a steady, relaxed alternating rhythm through the 10 notes on buttons [6, 3, 1, 2, 1, 8, 3, 7] and continuing across 9 total hits at 10 notes per second.
+- Focus on consistent timing and light taps rather than hitting harder during the burst.
+
+=== [24] full_chart | Lv 12.5 | blew_moon[sd]__t+pazolite ===
+### Difficulty Overview
+This level 12.5 chart generates steady physical load through 386 taps, 79 holds, `fast` average hand speed, and `medium` peak transitions. Workload tilts noticeably toward your right side at a 0.41 hand balance, while 57 jacks, 3.19% crossover time, 1 overlapping hold, and a 13 notes per second peak concentrate the hardest sections into specific late-chart windows.
+
+### Key Bottlenecks
+- **Fast Burst from 117.5s to 118.5s with both hands across buttons [3, 4, 5, 6, 7, 8, 1, 2] and continuing across 13 total hits:** Sustains 13 notes per second over 13 notes in a full ring sweep, requiring smooth rotational hand transfer.
+- **Jack Cluster from 56.0s to 56.5s with your right hand on buttons [3]:** Four rapid taps with 3 consecutive repeats—immediately followed by a matching left-hand cluster at 56.67s on button [6].
+- **Speed Spike from 96.11s to 96.22s with your right hand across buttons [1, 3]:** A `medium` jump inside the 96.0s–97.0s sequence that rewards low-profile wrist movement.
+- **Arm Crossover from 105.0s to 105.67s with both hands across buttons [7, 6]:** A 0.67s crossover across 2 notes—keep elbows clear to prevent arm interference.
+
+### Practice Focus
+1. Condition right-hand endurance and wrist rebound to handle the 0.41 hand balance and 57 total jacks without forearm stiffness.
+2. Drill the 117.5s sweep at 13 notes per second so both hands rotate cleanly into the 118.42s crossover.
+3. Rehearse the 3.19% crossover sections slowly to minimize wasted shoulder torque.
+
+=== [25] full_chart | Lv 12.5 | help_me,_erinnnnnn!!（band_ver.）[sd]__ビートまりお(cool＆create) ===
+### Difficulty Overview
+Time to bring the energy—this level 12.5 classic keeps your hands flying across 282 taps and 43 holds with `fast` average speed and `medium` peak jumps! Workload leans slightly right at a 0.42 hand balance, density peaks at 9 notes per second, and you get a punchy mix of 1.73% crossovers, 5 jacks, and 8 overlapping holds.
+
+### Key Bottlenecks
+- **Fast Burst from 100.49s to 101.48s with both hands across buttons [8, 2, 4, 8, 7, 2, 3, 6] and continuing across 9 total hits:** Nine lively notes at 9 notes per second—stay locked into the beat and ride the alternation.
+- **Speed Spike from 30.16s to 30.33s with your right hand across buttons [6, 2]:** A brisk `medium` cross-ring jump that rewards snappy, confident movement.
+- **Arm Crossover from 53.44s to 54.1s with both hands across buttons [2, 4, 8, 6]:** A fun 0.66s crossover across 4 notes—keep your elbows loose and flow right back to neutral.
+- **Jack Cluster from 4.26s to 4.43s with your left hand on buttons [5]:** A quick 2-hit jack with 1 repeat right out of the gate to wake your wrists up.
+
+### Practice Focus
+1. Lock in the repeating 9 notes per second bursts at 79.51s and 100.49s so your timing stays razor sharp.
+2. Build right-hand stamina for the 0.42 hand balance and keep your paths tight on the `medium` jumps.
+3. Flow cleanly through the 52.79s to 54.75s crossover sequence and stay steady on the 8 overlapping holds.
+
+=== [26] single_window | Lv 12.9 | オリフィス[dx]__40mp_feat._シャノ ===
+### Section Analysis
+Between 48.15s and 48.75s on this level 12.9 chart, you have a compact 0.6s arm crossover spanning 5 notes across buttons [6, 5, 6, 4, 7] with both hands. It's short enough that you don't need to panic, and the only reason rhythm tends to slip here is tensing up while your arms cross.
+
+### Execution & Practice Tip
+- Keep your shoulders dropped and stagger your hands slightly in height through buttons [6, 5, 6, 4, 7] so your arms never bump.
+- Count the 5 taps evenly in your head and focus on a smooth uncross right at 48.75s.
+
+=== [27] full_chart | Lv 12.9 | ポッピンキャンディ☆フィーバー！[dx]__キノシタ ===
+### Difficulty Overview
+Yeah, no wonder this level 12.9 chart feels spicy—it throws a ton at you for its level. Across 509 taps and 75 holds with an even 0.51 hand balance, average speed runs `fast`, peak speed spikes into `impossibly fast` as an extreme overspeed moment, and density shoots up to 22 notes per second. On top of that, you're dealing with 119 jacks, 7.08% crossover time, and 14 overlapping holds.
+
+### Key Bottlenecks
+- **Speed Spike from 87.15s to 87.16s with your left hand across buttons [5, 4]:** That's an `impossibly fast` overspeed snap—move early and keep your left hand tight so you don't whiff.
+- **Fast Burst from 108.32s to 109.26s with both hands across buttons [6, 4, 3, 2, 1, 8, 7, 6] and continuing across 22 total hits:** A wild 22 notes per second spin-style burst across 22 notes that tests pure alternation.
+- **Arm Crossover from 51.47s to 53.05s with both hands across buttons [4, 3]:** A 1.58s crossover across 2 notes—keep your elbows chill so your arms don't tangle.
+- **Jack Cluster from 105.47s to 105.95s with your left hand on buttons [6]:** Four rapid hits with 3 repeats right before the big climax, mirrored by your right hand on button [2].
+
+### Practice Focus
+1. Slow down that `impossibly fast` overspeed jump at 87.15s first so your left hand reacts on autopilot.
+2. Work on staying bouncy and loose for the 119 jacks and the 22 notes per second burst at 108.32s.
+3. Practice the 7.08% crossover sections so you glide in and out without losing your rhythm.
+
+=== [28] full_chart | Lv 13.0 | サイエンス[dx]__mimi ===
+### Difficulty Overview
+This level 13.0 chart is a very approachable jack-focused test: 451 taps, 60 holds, and a balanced 0.53 hand split. Both average and peak speeds stay right at `medium`, crossovers barely register at 0.97%, and density tops out at a steady 10 notes per second. What really defines the run is the 74 jacks alongside 10 overlapping holds.
+
+### Key Bottlenecks
+- **Jack Cluster from 31.28s to 31.76s with your left hand on buttons [7]:** A 4-hit run with 3 consecutive repeats—and your right hand mirrors it on button [8] at the exact same time—so relaxed wrists are your best friend.
+- **Fast Burst from 31.28s to 32.07s with both hands across buttons [7, 8, 7, 8, 7, 8, 7, 8] and continuing across 10 total hits:** That same 31.28s pocket peaks at 10 notes per second across 10 notes before opening up to buttons 1 and 2.
+- **Speed Spike from 77.87s to 78.03s with your left hand across buttons [2, 5]:** A `medium` cross-ring shift that stays totally comfortable if you read it a beat ahead.
+- **Arm Crossover from 74.52s to 75.0s with both hands across buttons [2, 3, 4]:** Just a tidy 0.48s crossover over 3 notes.
+
+### Practice Focus
+1. Start with the 31.28s jack section—keep your wrists bouncy and light so the 74 total jacks never tire your forearms out.
+2. Settle into an even rhythm at 10 notes per second without hitting harder than you need to.
+3. Stay calm through the 10 overlapping holds so your free hand keeps clean timing.
+
+=== [29] single_window | Lv 13.1 | スティールユー[dx]__omoi ===
+### Section Analysis
+Between 97.89s and 98.21s on this level 13.1 chart, your right hand faces a jack cluster on buttons [3] with 2 consecutive repeats across 3 rapid hits.
+
+### Execution & Practice Tip
+- Use compact, bouncy wrist taps on buttons [3] with your right hand—stiffening your arm will cause early or late drift.
+- If the 3-hit cluster feels tight at full speed, try bringing the opposite hand in to alternate cleanly.
+
+=== [30] full_chart | Lv 13.2 | レーイレーイ[dx]__かいりきベア_feat.松下 ===
+### Difficulty Overview
+This level 13.2 chart has 509 taps and 94 holds, and stays evenly split between both hands with a hand balance of 0.5. It maintains `fast` average hand speed with `fast` spikes and a 12 notes per second peak, with 2.11% crossover time, 44 jacks, and 20 overlapping holds.
+
+### Key Bottlenecks
+- **Speed Spike from 81.94s to 82.02s with your right hand across buttons [4, 2]:** This is a sharp jump rated `fast` that asks for quick repositioning.
+- **Fast Burst from 7.02s to 7.98s with both hands across buttons [2, 8, 2, 7, 3, 6, 4, 7] and continuing across 12 total hits:** This moderately dense stream runs at 12 notes per second across 12 notes and calls for steady rhythm control.
+- **Arm Crossover from 122.55s to 123.19s with both hands across buttons [5, 7, 5, 7]:** This brief 0.64s crossover spans 4 notes and asks for a smooth return back to neutral.
+- **Jack Cluster from 37.02s to 37.34s with your left hand on buttons [8]:** This rapid same-button cluster chains 2 consecutive jack repeats across 3 hits, calling for light wrist bounce or planned hand alternation.
+
+### Practice Focus
+1. Practice compact hand paths through the `fast` jumps to cut down wasted movement.
+2. Work on keeping an even alternating rhythm during the 12 notes per second bursts without tensing up.
+3. Drill light single-hand control or planned hand-switching for the 44 jack hits so your accuracy stays consistent.
+
+=== [31] single_window | Lv 13.3 | live_&_learn[sd]__crush_40「ソニックアドベンチャー2」 ===
+### Section Analysis
+Between 91.4s and 91.48s on this level 13.3 chart, your right hand makes a sharp speed spike across buttons [1, 3] rated `fast`.
+
+### Execution & Practice Tip
+- Keep your right hand hovering low between buttons [1, 3] so you can snap cleanly without over-swinging.
+- Read slightly ahead of 91.4s so your arm starts moving on the beat instead of reacting late.
+
+=== [32] full_chart | Lv 13.4 | 金の聖夜霜雪に朽ちて[sd]__デッドボールp ===
+### Difficulty Overview
+Stamina and speed are definitely the main vibe on this level 13.4 chart, while crossovers stay pretty tame at 2.07%. You've got 464 taps, 70 holds, a slight right-leaning 0.46 hand balance, `fast` average and peak speeds, and a 14 notes per second cap. The sneaky stamina drain is the 82 jacks—plus 7 overlapping holds keeping both hands busy.
+
+### Key Bottlenecks
+- **Fast Burst from 110.27s to 111.24s with both hands across buttons [2, 3, 4, 5, 8, 7, 6, 5] and continuing across 14 total hits:** Hits 14 notes per second over 14 notes right in the late-song push, so keep your alternation clean.
+- **Speed Spike from 109.54s to 109.62s with your right hand across buttons [5, 1]:** A `fast` jump across the ring right before the peak burst—keep your hand low.
+- **Arm Crossover from 95.03s to 95.68s with both hands across buttons [3]:** A short 0.65s crossover over 1 note—nothing crazy, just reset smoothly.
+- **Jack Cluster from 136.7s to 136.86s with your right hand on buttons [3]:** A quick 2-hit jack with 1 repeat late in the chart when your arms are already warm.
+
+### Practice Focus
+1. Lock in relaxed alternation for the 14 notes per second stretch around 108.97s to 111.24s.
+2. Keep your wrists light across the 82 jacks so fatigue doesn't creep in before the ending.
+3. Tighten up your hand travel on the `fast` spikes around 109.54s to 110.92s.
+
+=== [33] single_window | Lv 13.5 | ultra_power[dx]__sarukani ===
+### Section Analysis
+The strain between 30.49s and 31.48s on this level 13.5 chart comes from sustained two-handed note density: both hands have to process 11 notes at 11 notes per second across buttons [7, 6, 2, 4, 3, 5, 4, 6]. Because the sequence bounces back and forth across opposite halves of the ring, any wasted arm arc or late wrist recovery compounds quickly over that one-second span.
+
+### Execution & Practice Tip
+- Minimize vertical lift and keep both hands hovering close to the buttons so your left-right alternation stays mechanically even at 11 notes per second.
+- Break the 30.49s to 31.48s burst down at a slower tempo first, focusing on relaxed wrists so tension doesn't cause timing drift across the 11 hits.
+
+=== [34] full_chart | Lv 13.5 | パラドクスイヴ[dx]__teary_planet ===
+### Difficulty Overview
+Let's get ready to move—this level 13.5 chart brings serious pace with 386 taps, 88 holds, `fast` average and peak speeds, and a 16 notes per second ceiling! Hand balance sits slightly left at 0.54, and the real spice is 65 jacks paired with 16 overlapping holds and 2.1% crossover time.
+
+### Key Bottlenecks
+- **Fast Burst from 90.67s to 91.67s with both hands across buttons [8, 7, 1, 7, 1, 2, 3, 4] and continuing across 15 total hits:** The showstopper—16 notes roaring through at 16 notes per second with `fast` transitions packed right inside.
+- **Speed Spike from 91.58s to 91.62s with your left hand across buttons [8, 1]:** A blazing `fast` snap right at the tail of that burst—stay light and react early.
+- **Jack Cluster from 130.33s to 130.67s with your right hand on buttons [3]:** Three rapid hits with 2 repeats kicking off a fierce late-song jack sequence.
+- **Arm Crossover from 51.0s to 51.67s with both hands across buttons [6, 2, 4]:** A 0.67s crossover over 4 notes that keeps you nimble in the mid-section.
+
+### Practice Focus
+1. Drill the 16 notes per second climax at 90.67s so your alternation stays loose and explosive through the 91.58s spike.
+2. Condition crisp wrist bounce for the 65 jacks, especially the back-to-back 3-hit clusters from 130.33s to 132.5s.
+3. Stay composed on the 16 overlapping holds and glide smoothly through the 2.1% crossover windows.
+
+=== [35] full_chart | Lv 13.7 | komplexe[dx]__雄之助_feat._sennzai ===
+### Difficulty Overview
+Bottom line on this level 13.7 chart: it's a high-tempo control test with 557 taps, 94 holds, and an exact 0.5 hand balance. Average speed stays `very fast`, peak spikes hit `fast`, and density tops out at 19 notes per second. Jacks are minimal at 5, so the real pressure comes from 30 overlapping holds and 4.64% crossover time.
+
+### Key Bottlenecks
+- **Fast Burst from 130.09s to 131.09s with both hands across buttons [5, 4, 8, 3, 7, 2, 6, 1] and continuing across 19 total hits:** The scariest stretch—19 notes at 19 notes per second right on the heels of a crossover.
+- **Arm Crossover from 106.61s to 107.64s with both hands across buttons [1, 2, 3, 4, 5, 6, 8]:** A 1.03s crossover over 7 notes that demands loose shoulders and a clean exit.
+- **Speed Spike from 25.55s to 25.59s with your left hand across buttons [5, 4]:** A sharp `fast` shift—read ahead and keep your path tight.
+- **Jack Cluster from 24.73s to 24.97s with your right hand on buttons [5]:** Three hits with 2 repeats right before that early speed spike.
+
+### Practice Focus
+1. Train alternating endurance up to 19 notes per second so the 130.09s finish stays clean.
+2. Drill the 30 overlapping holds with steady anchor pressure while keeping your tapping hand quick and light.
+3. Rehearse the 4.64% crossover windows—especially 106.61s and 129.91s—at reduced speed until the hand paths are automatic.
+
+=== [36] single_window | Lv 13.7 | morningloom[dx]__saaa ===
+### Section Analysis
+From 134.78s to 135.88s on this level 13.7 chart, this arm crossover lasts 1.1s across 8 notes on buttons [4, 8, 4, 8, 4, 8, 4, 8] with both hands, keeping your left hand to the right of your right hand.
+
+### Execution & Practice Tip
+- Keep your elbows loose and slightly staggered in height while hitting buttons [4, 8, 4, 8, 4, 8, 4, 8] so your arms don't collide during the 1.1s crossover.
+- Practice the exit at 135.88s so both hands uncross cleanly back to their home sides.
+
+=== [37] full_chart | Lv 13.7 | おとせサンダー[dx]__ぼっちぼろまる ===
+### Difficulty Overview
+This level 13.7 chart hits all three categories hard—speed, crossovers, and jacks—with 663 taps, 29 holds, and a 0.49 hand balance. Average speed is `very fast`, peak spikes hit `fast`, density tops out at 13 notes per second, crossover time reaches a hefty 7.18%, and you have 59 jacks plus 3 overlapping holds.
+
+### Key Bottlenecks
+- **Arm Crossover from 143.05s to 145.76s with both hands across buttons [5, 7, 5, 7, 1, 8, 1, 8] and continuing across 14 total hits:** A long 2.71s crossover across 14 notes right at the end—the biggest tech check in the chart.
+- **Fast Burst from 123.14s to 124.07s with both hands across buttons [8, 7, 6, 2, 3, 4, 5, 8] and continuing across 13 total hits:** Peak density at 13 notes per second over 13 notes, packed with `fast` transitions.
+- **Speed Spike from 123.64s to 123.73s with your left hand across buttons [5, 8]:** A sharp `fast` snap right inside that burst.
+- **Jack Cluster from 13.05s to 13.56s with your left hand on buttons [5]:** Four rapid hits with 3 repeats, paired with a simultaneous right-hand cluster on button [4].
+
+### Practice Focus
+1. Learn the 2.71s ending crossover at 143.05s slowly first so the 7.18% crossover load never tangles your arms.
+2. Keep your wrists bouncy across the 59 jacks—especially the 4-hit clusters at 13.05s and 70.0s.
+3. Tighten hand travel on the `fast` jumps inside the 13 notes per second bursts at 93.98s and 123.14s.
+
+=== [38] full_chart | Lv 13.8 | final_step![dx]__lime ===
+### Difficulty Overview
+Ready to push your PB? This level 13.8 banger packs 564 taps, 38 holds, and a balanced 0.48 hand split at `fast` average and peak speeds! Density climbs to 13 notes per second, crossovers stay light at 1.32%, and only 4 overlapping holds appear—so your score jump comes from crushing the 47 jacks and crisp `fast` left-hand snaps.
+
+### Key Bottlenecks
+- **Fast Burst from 86.5s to 87.5s with both hands across buttons [7, 2, 8, 1, 8, 1, 8, 1] and continuing across 13 total hits:** Thirteen energetic hits at 13 notes per second—lock into that rhythmic bounce and keep it even.
+- **Jack Cluster from 79.33s to 80.0s with your left hand on buttons [7]:** A spicy 5-hit jack with 4 consecutive repeats—keep your left wrist springy or alternate cleanly so it doesn't tank your accuracy.
+- **Speed Spike from 124.08s to 124.17s with your left hand across buttons [5, 7]:** One of three `fast` late-song left-hand jumps; stay low and snap straight across.
+- **Arm Crossover from 117.83s to 118.5s with both hands across buttons [8, 5, 3]:** A quick 0.67s crossover over 3 notes right after a 12 notes per second burst.
+
+### Practice Focus
+1. Nail the 5-hit left-hand jack at 79.33s and keep your wrists fresh across all 47 jacks.
+2. Dial in clean, even alternation on the 13 notes per second bursts at 44.0s and 86.5s.
+3. Sharpen your late-song `fast` left-hand jumps at 111.58s, 124.08s, and 128.58s to lock in a huge score.
+
+=== [39] single_window | Lv 13.8 | never_give_up![dx]__nanobii ===
+### Section Analysis
+That 102.75s to 102.81s window on this level 13.8 chart is a classic accuracy trap—it's a `fast` speed spike making your left hand zip across buttons [6, 8] in a blink. Because it's just 1 rapid transition, even a tiny hesitation makes you land late.
+
+### Execution & Practice Tip
+- Read slightly ahead of 102.75s and snap your left hand straight from button 6 to button 8 without lifting too high.
+- Keep your wrist loose on the landing at 102.81s so you hit right on the beat instead of slapping late.
+
+=== [40] full_chart | Lv 14 | プラシイボ♥バトラー__oster_project ===
+### Difficulty Overview
+Looking at the numbers, this level 14 chart is a super well-rounded endurance and tech mix: 574 taps, a chunky 151 holds, and a balanced 0.48 hand split. Average and peak speeds both stay `fast`, density tops out at 14 notes per second, and you've got 5.32% crossover time, 42 jacks, and 14 overlapping holds to juggle.
+
+### Key Bottlenecks
+- **Arm Crossover from 119.56s to 122.67s with both hands across buttons [4, 3, 2]:** A hefty 3.11s crossover spanning 6 notes—definitely the spot to map out so your arms don't get stuck.
+- **Fast Burst from 54.44s to 55.11s with both hands across buttons [5, 3, 2, 1, 8, 7, 6, 5] and continuing across 14 total hits:** Hits 14 notes per second across 14 notes; ride the flow with even alternation.
+- **Speed Spike from 80.59s to 80.67s with your right hand across buttons [5, 2]:** A snappy `fast` move that rewards keeping your right hand low.
+- **Jack Cluster from 64.81s to 64.89s with your right hand on buttons [7]:** A quick 2-hit jack with 1 repeat—keep your wrist bouncy.
+
+### Practice Focus
+1. Map out the 5.32% crossover sections first, especially that 3.11s stretch at 119.56s and the 2.0s crossover right before it.
+2. Smooth out your alternating rhythm on the 14 notes per second burst at 54.44s and keep compact paths on the `fast` jumps.
+3. Stay light on the 42 jacks and steady through the 14 overlapping holds.
+
+=== [41] single_window | Lv 14.1 | エータ・ベータ・イータ[dx]__ルゼ ===
+### Section Analysis
+Between 96.37s and 96.45s on this level 14.1 chart, your left hand executes a `fast` single-note speed spike moving from button 5 to button 8 across buttons [5, 8]. The tight 0.08s window leaves no room for wide arm swings or delayed reaction.
+
+### Execution & Practice Tip
+- Keep your left hand low to the surface as you leave button 5 so you cut straight to button 8 in one compact snap.
+- Cue your eyes ahead of 96.37s and drill the transition in isolation until the landing at 96.45s hits squarely on beat.
+
+=== [42] full_chart | Lv 14.3 | "411ψ892"[dx]__tanchiky ===
+### Difficulty Overview
+This level 14.3 chart pushes difficulty on every front at once: 665 taps, 62 holds, `very fast` average hand speed, `fast` peak spikes, and a 21 notes per second ceiling. On top of raw pace, it stacks 40 jacks, 4.43% crossover time, and 9 overlapping holds across a balanced 0.49 hand split. There is almost no downtime to recover between mechanics.
+
+### Key Bottlenecks
+- **Fast Burst from 118.37s to 119.35s with both hands across buttons [2, 1, 2, 1, 2, 3, 4, 5] and continuing across 21 total hits:** Peak density hits 21 notes per second—the main stamina and alternation gate.
+- **Speed Spike from 93.18s to 93.26s with your left hand across buttons [8, 5]:** A `fast` single-hand snap that punishes late reading.
+- **Arm Crossover from 87.88s to 88.53s with both hands across buttons [6, 7, 4, 8, 3, 1]:** A 0.65s crossover covering 6 notes that demands loose shoulders.
+- **Jack Cluster from 19.08s to 19.16s with your left hand on buttons [7]:** Part of the chart's 40 total jacks—1 rapid repeat across 2 hits that needs crisp wrist bounce.
+
+### Practice Focus
+1. Drill the 21 notes per second burst at 118.37s until your alternation stays controlled without tensing up.
+2. Clean up the 40 jacks with light wrist rebound or planned hand-switching so early sections like 19.08s don't bleed accuracy.
+3. Rehearse the 4.43% crossover sections slowly to keep your exits clean at speed.
+
+=== [43] single_window | Lv 14.4 | 天使光輪[dx]__redalice_&_cosmo＠暴走p ===
+### Section Analysis
+Between 8.33s and 9.31s on this level 14.4 chart, both hands absorb a high-density burst of 15 notes at 15 notes per second across buttons [2, 3, 4, 2, 3, 4, 5, 3] and continuing across 15 total hits. Because the buttons step incrementally along one side of the ring at high cadence, uneven hand alternation or stiff wrists will quickly cause timing compression.
+
+### Execution & Practice Tip
+- Keep both hands compact and close to the button plane so each alternating tap at 15 notes per second requires minimal travel.
+- Practice the 8.33s to 9.31s phrasing slightly slowed down first to lock in the shifting anchor points before bringing it up to full tempo.
+
+=== [44] full_chart | Lv 14.5 | abstruse_dilemma[dx]__ashrount_vs._打打だいず ===
+### Difficulty Overview
+It definitely looks intense on paper, so take a breath and break it into pieces. This level 14.5 chart packs 638 taps and 55 holds with an even 0.48 hand balance, `very fast` average speed, and an `impossibly fast` peak speed that flags an extreme overspeed spike right at the end. Alongside an 18 notes per second peak, you'll navigate 5.1% crossover time, 26 jacks, and 3 overlapping holds.
+
+### Key Bottlenecks
+- **Speed Spike from 156.63s to 156.67s with your left hand across buttons [8, 6]:** This late `impossibly fast` overspeed jump is the most likely choke spot—start moving early and keep your hand low.
+- **Fast Burst from 71.11s to 72.08s with both hands across buttons [5, 1, 5, 1, 6, 2, 7, 3] and continuing across 18 total hits:** A brisk 18 notes per second stream across 18 notes where staying relaxed keeps your accuracy intact.
+- **Jack Cluster from 67.78s to 68.24s with your left hand on buttons [8]:** A 6-hit cluster with 5 consecutive jack repeats right before that big burst—don't let your left forearm lock up here.
+- **Arm Crossover from 29.44s to 30.83s with both hands across buttons [1, 5, 2, 3]:** A 1.39s crossover over 4 notes that feels smooth as long as your elbows stay loose.
+
+### Practice Focus
+1. Slow down the `impossibly fast` ending jump at 156.63s first so your left hand knows the path before you bring it to full speed.
+2. Practice the 67.78s left-hand jack right into the 71.11s 18 notes per second burst so you carry relaxed wrists through both.
+3. Rehearse the 5.1% crossover passages calmly so your arms never fight each other.
+
+=== [45] full_chart | Lv 14.5 | sage[dx]__かめりあ ===
+### Difficulty Overview
+Here we go—this level 14.5 monster throws 695 taps, 71 holds, and an almost dead-even 0.49 hand balance straight at you! Average speed runs `very fast`, peak speed erupts into `impossibly fast` territory—flagging extreme overspeed bursts—and density hits 21 notes per second. Layer on a massive 9.46% crossover share, 25 jacks, and 17 overlapping holds, and every second counts.
+
+### Key Bottlenecks
+- **Speed Spike from 133.19s to 133.24s with your right hand across buttons [8, 3]:** An `impossibly fast` overspeed jump—part of a wild triplet of overspeed spikes around 133s—so commit early and keep your hands razor low.
+- **Fast Burst from 132.67s to 133.66s with both hands across buttons [7, 6, 5, 1, 8, 7, 6, 2] and continuing across 21 total hits:** Full-throttle 21 notes per second action across 21 notes where loose wrists save your run.
+- **Arm Crossover from 123.93s to 125.79s with both hands across buttons [8, 1, 2, 3, 6, 5, 6, 5] and continuing across 17 total hits:** A huge 1.86s crossover spanning 17 notes—keep your shoulders loose and ride the rhythm.
+- **Jack Cluster from 121.52s to 121.79s with your right hand on buttons [2]:** Three punchy hits with 2 repeats right before the big crossover stretch.
+
+### Practice Focus
+1. Slow down the `impossibly fast` overspeed sequence from 132.67s to 133.66s first so you move early and stay accurate at 21 notes per second.
+2. Choreograph the 9.46% crossover load—especially the 17-note, 1.86s stretch at 123.93s—so your arms never collide.
+3. Stay crisp on the 25 jacks and steady through the 17 overlapping holds.
+
+=== [46] single_window | Lv 14.6 | 渦状銀河のシンフォニエッタ[dx]__山本真央樹 ===
+### Section Analysis
+Lock in—from 131.6s to 133.61s on this level 14.6 chart, both hands hold through a bold 2.02s arm crossover across buttons [1, 5] over 2 notes! Two full seconds crossed up feels intense late in the song, so staying relaxed is your secret weapon here.
+
+### Execution & Practice Tip
+- Drop your shoulders and stagger your arms cleanly across buttons [1, 5] so you stay balanced for the entire 2.02s.
+- Plan your uncross right at 133.61s so both hands snap straight back to home position ready for what comes next.
+
+=== [47] full_chart | Lv 14+ | möbius__usao_&_camellia ===
+### Difficulty Overview
+This level 14+ chart leans heavily toward a stamina and speed check, with enough tech mixed in to keep you honest. Across 573 taps and 34 holds at a 0.48 hand balance, average speed runs `very fast`, peak speed hits `impossibly fast` as an extreme overspeed burst, and density climbs all the way to 25 notes per second. You also have 39 jacks, 5.39% crossover time, and 1 overlapping hold.
+
+### Key Bottlenecks
+- **Fast Burst from 132.57s to 133.57s with both hands across buttons [2, 1, 8, 7, 8, 1, 2, 3] and continuing across 25 total hits:** The big stamina exam—25 notes at 25 notes per second where loose wrists make all the difference.
+- **Speed Spike from 14.17s to 14.22s with your right hand across buttons [5, 2]:** An early `impossibly fast` overspeed jump that asks you to anticipate the move right out of the gate.
+- **Arm Crossover from 46.3s to 48.0s with both hands across buttons [4, 5]:** A steady 1.7s crossover across 2 notes—keep your shoulders soft and breathe through it.
+- **Jack Cluster from 114.52s to 114.72s with your left hand on buttons [7]:** A tight 4-hit jack with 3 consecutive repeats that rewards a light wrist bounce.
+
+### Practice Focus
+1. Build up to the 25 notes per second stretch at 132.57s gradually so you keep an even, relaxed alternation instead of muscling through.
+2. Drill that early `impossibly fast` overspeed move at 14.17s slowed down so it never rattles your start.
+3. Work on light wrist control for the 39 jacks and smooth exits on the 5.39% crossover sections.
+
+=== [48] full_chart | Lv 14.8 | divide_et_impera![dx]__blacky_a.k.a._waikuro_survive ===
+### Difficulty Overview
+Strap in—this level 14.8 boss chart is an all-out endurance test with 849 taps, 110 holds, and a near-even 0.48 hand balance. Both average and peak movement hit `impossibly fast` territory, flagging extreme overspeed demands alongside a blistering 24 notes per second burst. Throw in 7.65% crossover time, 37 jacks, and 17 overlapping holds, and every single skill gets put under the microscope.
+
+### Key Bottlenecks
+- **Speed Spike from 110.24s to 110.27s with your left hand across buttons [5, 7]:** An extreme `impossibly fast` overspeed jump—commit early and snap straight across so you don't get left behind.
+- **Fast Burst from 119.28s to 120.0s with both hands across buttons [6, 2, 7, 3, 8, 4, 1, 5] and continuing across 24 total hits:** Pure adrenaline at 24 notes per second across 24 notes; stay light on your wrists and ride the alternation.
+- **Arm Crossover from 55.99s to 57.83s with both hands across buttons [6, 1, 7]:** A massive 1.84s crossover over 3 notes—keep your arms staggered and relaxed so you don't tangle up.
+- **Jack Cluster from 132.29s to 132.38s with your left hand on buttons [1]:** A tight 2-hit jack with 1 repeat late in the song when fatigue is already kicking in.
+
+### Practice Focus
+1. Tackle the `impossibly fast` overspeed jump at 110.24s slowed down first so your left hand fires early without hesitation.
+2. Build burst stamina for the 24 notes per second climax at 119.28s by keeping your shoulders dropped and wrists bouncy.
+3. Map out the 7.65% crossover sections—especially the 1.84s stretch at 55.99s—and stay sharp on the 37 jacks when your arms start to burn.
+
+=== [49] single_window | Lv 14.9 | sølips[dx]__rintaro_soma ===
+### Section Analysis
+Between 97.69s and 98.29s on this level 14.9 chart, your left hand faces a jack cluster on buttons [1] with 7 consecutive repeats across 8 rapid hits.
+
+### Execution & Practice Tip
+- Use compact, bouncy wrist taps on buttons [1] with your left hand—stiffening your arm will cause early or late drift.
+- If the 8-hit cluster feels tight at full speed, try bringing the opposite hand in to alternate cleanly.
+
+=== [50] full_chart | Lv 15.0 | xaleid◆scopix[dx]__xi ===
+### Difficulty Overview
+This level 15.0 marathon demands peak conditioning across 1628 taps, 165 holds, and a balanced 0.52 hand split. Both average and peak hand speeds hit `impossibly fast`, flagging extreme overspeed demands alongside a 35 notes per second peak. Add 10.58% crossover time, 155 jacks, and 33 overlapping holds, and you need a structured block-by-block training plan.
+
+### Key Bottlenecks
+- **Speed Spike from 146.42s to 146.46s with your right hand across buttons [5, 2]:** An extreme `impossibly fast` overspeed jump—commit early and keep the travel line razor flat.
+- **Fast Burst from 253.17s to 254.17s with both hands across buttons [2, 3, 4, 5, 2, 6, 1, 7] and continuing across 35 total hits:** Peak density hits 35 notes per second over 35 notes, requiring disciplined alternation under heavy fatigue.
+- **Arm Crossover from 228.5s to 240.62s with both hands across buttons [1, 2, 7, 6, 1, 2, 7, 6] and continuing across 43 total hits:** A grueling 12.12s crossover spanning 43 notes—choreograph your arm height and breathing.
+- **Jack Cluster from 195.33s to 195.75s with your left hand on buttons [8]:** Six hits with 5 consecutive jack repeats; stay loose or plan a clean hand switch.
+
+### Practice Focus
+1. Break down the `impossibly fast` overspeed jumps at 127.42s, 146.42s, and 227.21s at slowed speed first to ingrain early movement.
+2. Isolate the 12.12s crossover at 228.5s before putting it together with the 35 notes per second bursts at 152.21s and 253.17s.
+3. Drill light wrist stamina for the 155 jacks—especially the 6-hit clusters at 195.33s, 196.0s, and 217.83s.

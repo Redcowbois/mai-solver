@@ -40,18 +40,21 @@ float transition_cost(const TrellisNode& prev, const TrellisNode& curr, float pr
 
   float max_dist_sq = config.v_max * config.v_max * dt * dt;
 
-  if (left_move_sq > max_dist_sq) {
-    // left hand too fast
-    return std::numeric_limits<float>::infinity();
-  } else if (right_move_sq > max_dist_sq) {
-    // right hand too fast
-    return std::numeric_limits<float>::infinity();
-  }
+  // Soft quadratic penalty when either hand exceeds v_max so extreme charts remain feasible
+  // while still strongly discouraging unnecessary overspeed transitions.
+  auto overspeed_penalty = [&config, max_dist_sq](float move_sq) noexcept -> float {
+    if (move_sq <= max_dist_sq) {
+      return 0.0f;
+    }
+    float excess = (move_sq / max_dist_sq) - 1.0f;
+    return config.weight_vmax_penalty * excess * excess;
+  };
 
   // calculate movement effort: normalized by physical speed ceiling (v / v_max)^2
   float effort = total_move_sq / max_dist_sq;
+  float vmax_pen = overspeed_penalty(left_move_sq) + overspeed_penalty(right_move_sq);
 
-  return config.weight_velocity * effort;
+  return config.weight_velocity * effort + vmax_pen;
 }
 
 // Penalizes biomechanically awkward arm crossover states where the left hand crosses to the right of the right hand (x_L > x_R).

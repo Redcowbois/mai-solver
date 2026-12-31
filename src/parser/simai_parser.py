@@ -1,5 +1,5 @@
 from pathlib import Path
-from geometry_transformation import PRECOMPUTED_PERIMETER_CANDIDATES
+from .geometry_transformation import PRECOMPUTED_PERIMETER_CANDIDATES
 from mai_solver.chart_objects import NoteEvent, NoteType, TimedNoteGroup
 import re
 from math import pi, sin, cos

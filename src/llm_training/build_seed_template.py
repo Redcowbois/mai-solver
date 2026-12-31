@@ -1,0 +1,122 @@
+from __future__ import annotations
+
+import argparse
+import json
+from pathlib import Path
+import sys
+from typing import Any
+
+_THIS_DIR = Path(__file__).resolve().parent
+if str(_THIS_DIR) not in sys.path:
+    sys.path.insert(0, str(_THIS_DIR))
+
+from telemetry_format import (  # noqa: E402
+    BOTTLENECK_CYCLE,
+    DEFAULT_V_MAX,
+    SYSTEM_PROMPT,
+    build_full_chart_telemetry,
+    build_single_window_telemetry,
+)
+
+DEFAULT_IN_JSONL = Path("src/llm_training/seed_dataset/seed_charts.jsonl")
+DEFAULT_OUT_JSONL = Path("src/llm_training/seed_dataset/seed_template.jsonl")
+
+
+def build_seed_templates(
+    in_jsonl: Path = DEFAULT_IN_JSONL,
+    out_path: Path = DEFAULT_OUT_JSONL,
+    single_window_ratio: float = 0.4,
+    v_max: float = DEFAULT_V_MAX,
+    pretty_json: bool = False,
+    overwrite: bool = False,
+) -> list[dict[str, Any]]:
+    """Build schema-compliant seed templates with system prompt filled and user/assistant empty."""
+    if out_path.exists() and not overwrite:
+        raise SystemExit(
+            f"Refusing to overwrite existing {out_path} (may contain manual gold rewrites). "
+            "Pass --overwrite to replace it."
+        )
+    records = [
+        json.loads(line)
+        for line in in_jsonl.read_text(encoding="utf-8").splitlines()
+        if line.strip()
+    ]
+
+    # Deterministically mark ~40% of charts as single_window (spread evenly across difficulty range)
+    n = len(records)
+    target_single = round(n * single_window_ratio)
+    step = n / target_single if target_single > 0 else n + 1
+    single_indices = {int(round(i * step)) for i in range(target_single)}
+
+    templates: list[dict[str, Any]] = []
+    single_counter = 0
+
+    for idx, rec in enumerate(records):
+        want_single = idx in single_indices
+        task_type = "full_chart"
+        telemetry: dict[str, Any]
+
+        if want_single:
+            preferred = BOTTLENECK_CYCLE[single_counter % len(BOTTLENECK_CYCLE)]
+            win_payload = build_single_window_telemetry(rec, preferred_type=preferred, v_max=v_max)
+            if win_payload is not None:
+                task_type = "single_window"
+                telemetry = win_payload
+                single_counter += 1
+            else:
+                telemetry = build_full_chart_telemetry(rec, v_max=v_max)
+        else:
+            telemetry = build_full_chart_telemetry(rec, v_max=v_max)
+
+        row: dict[str, Any] = {
+            "song_id": rec["song_id"],
+            "difficulty": rec["difficulty"],
+            "level": rec.get("level"),
+            "task_type": task_type,
+            "telemetry": telemetry,
+            "messages": [
+                {"role": "system", "content": SYSTEM_PROMPT},
+                {"role": "user", "content": ""},
+                {"role": "assistant", "content": ""},
+            ],
+        }
+        templates.append(row)
+
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    if pretty_json or out_path.suffix.lower() == ".json":
+        out_path.write_text(json.dumps(templates, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    else:
+        with out_path.open("w", encoding="utf-8") as fout:
+            for row in templates:
+                fout.write(json.dumps(row, ensure_ascii=False) + "\n")
+
+    fc = sum(1 for t in templates if t["task_type"] == "full_chart")
+    sw = sum(1 for t in templates if t["task_type"] == "single_window")
+    print(f"Wrote {len(templates)} seed templates ({fc} full_chart, {sw} single_window) -> {out_path}")
+    return templates
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(
+        description="Strip internal fields from seed_charts.jsonl and build schema-compliant empty templates."
+    )
+    parser.add_argument("-i", "--in-jsonl", type=Path, default=DEFAULT_IN_JSONL)
+    parser.add_argument("-o", "--out-path", type=Path, default=DEFAULT_OUT_JSONL)
+    parser.add_argument("--single-window-ratio", type=float, default=0.4, help="Fraction of rows using single_window (default: 0.4).")
+    parser.add_argument("--v-max", type=float, default=DEFAULT_V_MAX)
+    parser.add_argument("--pretty", action="store_true", help="Write a pretty-printed JSON array instead of JSONL.")
+    parser.add_argument("--overwrite", action="store_true", help="Allow overwriting an existing seed_template.jsonl.")
+    args = parser.parse_args()
+
+    build_seed_templates(
+        in_jsonl=args.in_jsonl,
+        out_path=args.out_path,
+        single_window_ratio=args.single_window_ratio,
+        v_max=args.v_max,
+        pretty_json=args.pretty,
+        overwrite=args.overwrite,
+    )
+
+
+if __name__ == "__main__":
+    main()

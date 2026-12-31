@@ -1,5 +1,5 @@
 import pytest
-from simai_parser import _NOTE_RE, _parse_hold_duration_ms
+from parser.simai_parser import _NOTE_RE, _parse_hold_duration_ms
 
 
 class TestNoteRegex:

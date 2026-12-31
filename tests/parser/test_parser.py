@@ -1,8 +1,8 @@
 from pathlib import Path
 import pytest
-from simai_parser import parse_maidata_file, parse_chart, write_processed_chart
+from parser.simai_parser import parse_maidata_file, parse_chart, write_processed_chart
 from mai_solver.chart_objects import NoteType
-from geometry_transformation import (
+from parser.geometry_transformation import (
     _calculate_theta_pos,
     RADII,
     BUTTON_ANGLES,
@@ -207,7 +207,7 @@ class TestWriteProcessedChart:
     """Tests for file writing functionality."""
 
     def test_write_processed_chart_happy_path(self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
-        monkeypatch.setattr("simai_parser.Path", lambda p: tmp_path / p if p == "data/processed" else Path(p))
+        monkeypatch.setattr("parser.simai_parser.Path", lambda p: tmp_path / p if p == "data/processed" else Path(p))
         (tmp_path / "data" / "processed").mkdir(parents=True, exist_ok=True)
 
         chart_str = "(120){4}1,2,E"

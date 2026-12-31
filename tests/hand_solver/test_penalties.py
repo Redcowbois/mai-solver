@@ -190,22 +190,30 @@ class TestTransitionCost:
         assert cost == pytest.approx(expected, rel=1e-5)
 
     def test_velocity_limit_left_hand(self, default_config):
-        """Moving left hand faster than v_max returns infinity."""
+        """Moving left hand faster than v_max incurs a steep finite quadratic soft penalty."""
         prev = TrellisNode(left_hand_pos=(-0.9, 0.0), right_hand_pos=(0.5, 0.0))
         curr = TrellisNode(left_hand_pos=(0.9, 0.0), right_hand_pos=(0.5, 0.0))
 
         # Distance = 1.8 in 10ms -> velocity = 0.18 >> v_max (0.035)
         cost = transition_cost(prev, curr, 0.0, 10.0, default_config)
-        assert math.isinf(cost)
+        max_dist_sq = (default_config.v_max * 10.0) ** 2
+        ratio_sq = (1.8 ** 2) / max_dist_sq
+        expected = default_config.weight_velocity * ratio_sq + default_config.weight_vmax_penalty * ((ratio_sq - 1.0) ** 2)
+        assert math.isfinite(cost)
+        assert cost == pytest.approx(expected, rel=1e-4)
 
     def test_velocity_limit_right_hand(self, default_config):
-        """Moving right hand faster than v_max returns infinity."""
+        """Moving right hand faster than v_max incurs a steep finite quadratic soft penalty."""
         prev = TrellisNode(left_hand_pos=(-0.5, 0.0), right_hand_pos=(0.0, 0.0))
         curr = TrellisNode(left_hand_pos=(-0.5, 0.0), right_hand_pos=(1.0, 0.0))
 
         # Distance = 1.0 in 10ms -> velocity = 0.1 >> v_max (0.035)
         cost = transition_cost(prev, curr, 0.0, 10.0, default_config)
-        assert math.isinf(cost)
+        max_dist_sq = (default_config.v_max * 10.0) ** 2
+        ratio_sq = (1.0 ** 2) / max_dist_sq
+        expected = default_config.weight_velocity * ratio_sq + default_config.weight_vmax_penalty * ((ratio_sq - 1.0) ** 2)
+        assert math.isfinite(cost)
+        assert cost == pytest.approx(expected, rel=1e-4)
 
     def test_hold_lock_left_hand_violation(self, default_config):
         """Using left hand while it is still locked in a hold note returns infinity."""
@@ -286,8 +294,8 @@ class TestComputeTotalCost:
         assert total == pytest.approx(expected, rel=1e-5)
 
     def test_propagates_infinity_on_infeasible_transition(self, default_config):
-        """Infeasible speed/lock violations return infinity from compute_total_cost."""
-        prev = TrellisNode(left_hand_pos=(-0.9, 0.0), right_hand_pos=(0.9, 0.0))
+        """Hard hold-lock violations return infinity from compute_total_cost."""
+        prev = TrellisNode(left_hand_pos=(-0.9, 0.0), right_hand_pos=(0.9, 0.0), lock_until_left=200.0)
         curr = TrellisNode(left_hand_pos=(0.9, 0.0), right_hand_pos=(0.9, 0.0), left_used=True)
-        assert math.isinf(compute_total_cost(prev, curr, 0.0, 5.0, default_config))
+        assert math.isinf(compute_total_cost(prev, curr, 0.0, 50.0, default_config))
 

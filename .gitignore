@@ -1,5 +1,4 @@
 # Byte-compiled / optimized / DLL files
-# Byte-compiled / optimized / DLL files
 __pycache__/
 *.py[cod]
 *$py.class
@@ -23,35 +22,24 @@ compile_commands.json
 # OS
 .DS_Store
 Thumbs.db
-*.py[cod]
-*$py.class
 
-# Virtual environments
-venv/
-.venv/
-env/
-
-# Distribution / packaging
-build/
-dist/
-*.egg-info/
-*.egg
-
-# IDE
-.vscode/
-.idea/
-compile_commands.json
-
-# OS
-.DS_Store
-Thumbs.db
-
-#antigravity settings
+# Antigravity settings
 .gemini/
 .env
 
-#c++ compiled files
+# C++ compiled files
 *.exe
 
-#temp testing files
+# Temp testing files
 temp.*
+
+# Output, data, and model artifacts
+out/
+data/
+models/
+*.zip
+*.safetensors
+qwen_weights/
+
+# TODOs
+TODO*
