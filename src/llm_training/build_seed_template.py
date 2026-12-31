@@ -3,23 +3,17 @@ from __future__ import annotations
 import argparse
 import json
 from pathlib import Path
+import sys
 from typing import Any
+
+_THIS_DIR = Path(__file__).resolve().parent
+if str(_THIS_DIR) not in sys.path:
+    sys.path.insert(0, str(_THIS_DIR))
+
+from populate_seed_samples import DEFAULT_V_MAX, SYSTEM_PROMPT  # noqa: E402
 
 DEFAULT_IN_JSONL = Path("src/llm_training/seed_dataset/seed_charts.jsonl")
 DEFAULT_OUT_JSONL = Path("src/llm_training/seed_dataset/seed_template.jsonl")
-DEFAULT_V_MAX = 0.035
-
-# Exact fixed system prompt from src/llm_training/schema.md
-SYSTEM_PROMPT = (
-    "You are an expert maimai rhythm-game coach and chart analyst. "
-    "Analyze the provided biomechanical solver telemetry (tap and hold notes only; "
-    "slides and touch zones are excluded by the parser) and give concise, actionable coaching. "
-    "Ground every claim strictly in the provided JSON: only cite timestamps, button numbers (1-8), "
-    "hand labels (LEFT, RIGHT, BOTH), and metric values that appear in the input. "
-    "Never invent patterns, lyrics, slides, touch notes, or numbers. "
-    "If peak_velocity exceeds v_max, flag it as an extreme overspeed burst rather than assuming "
-    "the chart is unplayable."
-)
 
 BOTTLENECK_CYCLE = ("VELOCITY_SPIKE", "NPS_BURST", "CROSSOVER_WINDOW", "JACK_CLUSTER")
 
@@ -74,8 +68,14 @@ def build_seed_templates(
     single_window_ratio: float = 0.4,
     v_max: float = DEFAULT_V_MAX,
     pretty_json: bool = False,
+    overwrite: bool = False,
 ) -> list[dict[str, Any]]:
     """Build schema-compliant seed templates with system prompt filled and user/assistant empty."""
+    if out_path.exists() and not overwrite:
+        raise SystemExit(
+            f"Refusing to overwrite existing {out_path} (may contain manual gold rewrites). "
+            "Pass --overwrite to replace it."
+        )
     records = [
         json.loads(line)
         for line in in_jsonl.read_text(encoding="utf-8").splitlines()
@@ -145,6 +145,7 @@ def main() -> None:
     parser.add_argument("--single-window-ratio", type=float, default=0.4, help="Fraction of rows using single_window (default: 0.4).")
     parser.add_argument("--v-max", type=float, default=DEFAULT_V_MAX)
     parser.add_argument("--pretty", action="store_true", help="Write a pretty-printed JSON array instead of JSONL.")
+    parser.add_argument("--overwrite", action="store_true", help="Allow overwriting an existing seed_template.jsonl.")
     args = parser.parse_args()
 
     build_seed_templates(
@@ -153,6 +154,7 @@ def main() -> None:
         single_window_ratio=args.single_window_ratio,
         v_max=args.v_max,
         pretty_json=args.pretty,
+        overwrite=args.overwrite,
     )
 
 

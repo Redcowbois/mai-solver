@@ -34,7 +34,7 @@ from populate_seed_samples import (  # noqa: E402
 DEFAULT_SOLVED_JSONL = Path("data/processed/solved_all_dedup.jsonl")
 DEFAULT_SEED_JSONL = Path("src/llm_training/seed_dataset/seed_template.jsonl")
 DEFAULT_QUESTIONS_MD = Path("src/llm_training/user_questions.md")
-DEFAULT_OUT_DIR = Path("data/llm")
+DEFAULT_OUT_DIR = Path("src/llm_training/distilled_dataset")
 
 COACHING_TONES = (
     "Encouraging and chill mentor: warm, reassuring, relaxed sentence rhythm.",

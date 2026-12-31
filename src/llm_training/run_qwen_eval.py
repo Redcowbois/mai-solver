@@ -13,7 +13,7 @@ if str(_THIS_DIR) not in sys.path:
 from eval_responses import evaluate_dataset, print_eval_report  # noqa: E402
 
 DEFAULT_MODEL = "Qwen/Qwen2.5-7B-Instruct"
-DEFAULT_INPUT = Path("data/llm/test.jsonl")
+DEFAULT_INPUT = Path("src/llm_training/distilled_dataset/test.jsonl")
 DEFAULT_OUT = Path("data/llm/base_qwen_preds.jsonl")
 
 

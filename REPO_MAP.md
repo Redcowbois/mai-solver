@@ -1,7 +1,7 @@
 # Repository Map: `mai-solver`
 
-**Last Updated:** 2026-12-30
-**Last Commit:** `c6557f0`
+**Last Updated:** 2026-12-31
+**Last Commit:** `cf9e6d8`
 
 ## High-Level Architecture
 
@@ -36,10 +36,22 @@ mai-solver/
 │   ├── llm_training/
 │   │   ├── build_seed_template.py
 │   │   ├── distill_teacher.py
+│   │   ├── eval_responses.py
 │   │   ├── populate_seed_samples.py
+│   │   ├── README.md
+│   │   ├── run_qwen_eval.py
 │   │   ├── schema.md
 │   │   ├── select_seed_charts.py
+│   │   ├── train_qlora.py
 │   │   ├── user_questions.md
+│   │   ├── distilled_dataset/
+│   │   │   ├── distilled_raw.jsonl
+│   │   │   ├── test.jsonl
+│   │   │   ├── train.jsonl
+│   │   │   └── val.jsonl
+│   │   ├── evals/
+│   │   │   ├── base_qwen_preds.jsonl
+│   │   │   └── lora_qwen_preds.jsonl
 │   │   └── seed_dataset/
 │   │       ├── assistant_samples.txt
 │   │       ├── seed_charts.jsonl
@@ -75,7 +87,7 @@ mai-solver/
 | :--- | :--- | :--- |
 | `.clang-format` | Clang-Format style rules (Google-based, 120 cols, 2-space indent). | — |
 | `.clangd` | Clangd language server configuration pointing to `build/compile_commands.json`. | — |
-| `.gitignore` | Git ignore patterns for Python caches, virtualenvs, build artifacts, IDEs, temp files, `out/`, and `data/`. | — |
+| `.gitignore` | Git ignore patterns for Python caches, virtualenvs, build artifacts, IDEs, temp files, `out/`, `data/`, `models/`, `*.zip`, and `*.safetensors`. | — |
 | `CMakeLists.txt` | CMake build script compiling C++17 `pybind11` extension `mai_solver` with `/W4` or `-Wall -Wextra`. | Target: `mai_solver` |
 | `README.md` | One-line repository description. | — |
 | `REPO_MAP.md` | Structured repository file index and architecture summary. | — |
@@ -108,16 +120,26 @@ mai-solver/
 | `src/hand_solver/solver.cpp` | Normalized biomechanical costs (including soft `v_max` and `side_penalty`), trellis expansion, Viterbi beam search (`std::nth_element`), kinematics, and bottleneck extraction. | `transition_cost`, `crossover_penalty`, `jack_penalty`, `side_penalty`, `compute_total_cost`, `expand_trellis`, `extract_bottlenecks`, `compute_kinematics`, `solver` |
 | `src/hand_solver/solver.hpp` | Declarations for solver config, left-first `HandPlacement`, bottleneck diagnostics, telemetry, trellis nodes, and solver API. | `SolverConfig`, `HandAction`, `HandPlacement`, `BottleneckType`, `BottleneckWindow`, `KinematicData`, `SolverOutput`, `TrellisNode` |
 
-### `src/llm_training/` (Phase 4 Coaching Dataset & Teacher Distillation)
+### `src/llm_training/` (Phase 4 Coaching Dataset, Distillation, QLoRA & Eval)
 
 | Path | Role / Summary | Key Exports / Entry Points |
 | :--- | :--- | :--- |
-| `src/llm_training/build_seed_template.py` | Strips internal fields from `seed_charts.jsonl` and builds schema-compliant `full_chart`/`single_window` prompt templates. | `build_full_chart_telemetry`, `build_single_window_telemetry`, `build_seed_templates`, `main` |
-| `src/llm_training/distill_teacher.py` | Option A teacher-model distillation pipeline (stratified sampling, rotating few-shot + 6 tones, strict grounding gate, resume, song-level split). | `sample_distillation_tasks`, `validate_strict_grounding`, `build_teacher_messages`, `call_openai_compatible_chat`, `split_dataset_option_a`, `main` |
-| `src/llm_training/populate_seed_samples.py` | Converts telemetry `ms -> s`, buckets velocities into `SpeedTier` enum, populates seed Q&A rows, and validates format/grounding. | `SpeedTier`, `classify_peak_speed`, `classify_mean_speed`, `ms_to_s`, `generate_full_chart_answer`, `generate_single_window_answer`, `validate_row`, `populate_templates`, `main` |
-| `src/llm_training/schema.md` | Instruction-tuning chat schema, fixed `system` prompt, task types, and grounding rules for Qwen LoRA. | — |
+| `src/llm_training/README.md` | End-to-end guide for the dataset-to-fine-tuned-Qwen coaching pipeline and MVP eval results. | — |
+| `src/llm_training/build_seed_template.py` | Strips internal fields from `seed_charts.jsonl` into `full_chart`/`single_window` templates (refuses overwrite by default). | `build_full_chart_telemetry`, `build_single_window_telemetry`, `build_seed_templates`, `main` |
+| `src/llm_training/distill_teacher.py` | Option A teacher-model distillation pipeline (stratified sampling, rotating few-shot + 6 tones, grounding gate, resume, song-level split). | `parse_level_float`, `difficulty_bucket`, `load_questions`, `load_seed_rows`, `load_candidate_charts`, `sample_distillation_tasks`, `build_teacher_messages`, `call_openai_compatible_chat`, `split_dataset_option_a`, `print_diversity_audit`, `main` |
+| `src/llm_training/eval_responses.py` | Standalone evaluator scoring format compliance, timestamp/button/metric grounding, and hallucinations. | `evaluate_row`, `validate_strict_grounding`, `evaluate_dataset`, `print_eval_report`, `run_endpoint_inference`, `main` |
+| `src/llm_training/populate_seed_samples.py` | Converts telemetry `ms -> s`, defines `SpeedTier` + `SYSTEM_PROMPT`, populates empty seed rows while preserving manual rewrites. | `SpeedTier`, `classify_peak_speed`, `classify_mean_speed`, `ms_to_s`, `generate_full_chart_answer`, `generate_single_window_answer`, `validate_row`, `populate_templates`, `main` |
+| `src/llm_training/run_qwen_eval.py` | Batched Hugging Face inference + evaluation runner for base Qwen or LoRA-adapted checkpoints. | `generate_predictions`, `main` |
+| `src/llm_training/schema.md` | Active v2 instruction-tuning chat schema (`start_time_s`, `SpeedTier`, `SYSTEM_PROMPT`, and validation rules). | — |
 | `src/llm_training/select_seed_charts.py` | Selects 50 diverse unique-song charts across difficulty levels and bottleneck types from `solved_all_dedup.jsonl`. | `parse_numeric_level`, `bottleneck_types`, `select_seed_charts`, `main` |
-| `src/llm_training/user_questions.md` | Varied user prompt templates grouped under `Full Chart Questions` and `Single Window Questions`. | — |
+| `src/llm_training/train_qlora.py` | 4-bit NF4 QLoRA fine-tuning script with explicit assistant-only loss masking and best-val checkpoint saving. | `PadCollator`, `main` |
+| `src/llm_training/user_questions.md` | 52 varied user prompt templates grouped under `Full Chart Questions` and `Single Window Questions`. | — |
+| `src/llm_training/distilled_dataset/distilled_raw.jsonl` | Validated multi-teacher distilled coaching responses (`497` rows) before Option A split. | — |
+| `src/llm_training/distilled_dataset/test.jsonl` | Held-out song-level test split (`43` rows) for base vs. LoRA evaluation. | — |
+| `src/llm_training/distilled_dataset/train.jsonl` | Song-level training split (`454` rows, including the 50 gold seed rows). | — |
+| `src/llm_training/distilled_dataset/val.jsonl` | Song-level validation split (`50` rows) for best-checkpoint selection. | — |
+| `src/llm_training/evals/base_qwen_preds.jsonl` | Base `Qwen2.5-7B-Instruct` predictions on `test.jsonl` (`43` rows). | — |
+| `src/llm_training/evals/lora_qwen_preds.jsonl` | Fine-tuned `qwen-maimai-lora-mvp` predictions on `test.jsonl` (`43` rows). | — |
 | `src/llm_training/seed_dataset/assistant_samples.txt` | Plain-text export of all 50 seed assistant coaching responses for quick review. | — |
 | `src/llm_training/seed_dataset/seed_charts.jsonl` | 50 stratified solved seed charts spanning Lv 3.0–15.0. | — |
 | `src/llm_training/seed_dataset/seed_template.jsonl` | 50 populated gold seed chat examples (36 tone-varied hand rewrites + 14 grounded drafts) used as few-shot exemplars and train rows. | — |
@@ -156,5 +178,5 @@ mai-solver/
 ## Ignored Patterns
 
 Excluded via `.gitignore` and noise filtering:
-- **Directories:** `.git/`, `.venv/`, `venv/`, `env/`, `build/`, `dist/`, `__pycache__/`, `.pytest_cache/`, `.cache/`, `.vscode/`, `.idea/`, `.gemini/`, `*.egg-info/`, `out/`, `data/`
-- **Files / Extensions:** `*.py[cod]`, `*$py.class`, `*.pyd`, `*.so`, `*.o`, `*.exe`, `*.egg`, `.env`, `.DS_Store`, `Thumbs.db`, `compile_commands.json`, `temp.*`
+- **Directories:** `.git/`, `.venv/`, `venv/`, `env/`, `build/`, `dist/`, `__pycache__/`, `.pytest_cache/`, `.cache/`, `.vscode/`, `.idea/`, `.gemini/`, `*.egg-info/`, `out/`, `data/`, `models/`
+- **Files / Extensions:** `*.py[cod]`, `*$py.class`, `*.pyd`, `*.so`, `*.o`, `*.exe`, `*.egg`, `*.zip`, `*.safetensors`, `.env`, `.DS_Store`, `Thumbs.db`, `compile_commands.json`, `temp.*`

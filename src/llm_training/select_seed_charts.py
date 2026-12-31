@@ -8,7 +8,7 @@ import re
 from typing import Any
 
 DEFAULT_IN_JSONL = Path("data/processed/solved_all_dedup.jsonl")
-DEFAULT_OUT_JSONL = Path("data/llm/seed_charts.jsonl")
+DEFAULT_OUT_JSONL = Path("src/llm_training/seed_dataset/seed_charts.jsonl")
 V_MAX = 0.035
 
 

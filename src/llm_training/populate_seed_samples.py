@@ -469,49 +469,29 @@ def generate_single_window_answer(telemetry: dict[str, Any]) -> str:
 
 
 def validate_row(row: dict[str, Any]) -> list[str]:
-    errors: list[str] = []
-    msgs = row.get("messages", [])
-    if len(msgs) != 3:
-        return ["messages length != 3"]
-    if any(not m.get("content", "").strip() for m in msgs):
-        errors.append("empty message content")
+    """Delegate validation to the single-source-of-truth validator in eval_responses.py."""
+    import sys
 
-    asst = msgs[2]["content"]
-    if "(" in asst or ")" in asst:
-        errors.append("parenthesis found in assistant content")
-    if "NPS" in asst:
-        errors.append("raw NPS abbreviation found in assistant content")
+    this_dir = str(Path(__file__).resolve().parent)
+    if this_dir not in sys.path:
+        sys.path.insert(0, this_dir)
+    from eval_responses import validate_strict_grounding
 
-    ttype = row["task_type"]
-    if ttype == "full_chart":
-        for h in ("### Difficulty Overview", "### Key Bottlenecks", "### Practice Focus"):
-            if h not in asst:
-                errors.append(f"missing heading {h}")
-        ps = row["telemetry"]["kinematic_data"]["peak_speed"]
-        mentions_overspeed = "overspeed" in asst.lower() or "impossibly fast" in asst.lower()
-        if ps == SpeedTier.IMPOSSIBLY_FAST.value and not mentions_overspeed:
-            errors.append("missed impossibly fast overspeed flag")
-        if ps != SpeedTier.IMPOSSIBLY_FAST.value and mentions_overspeed:
-            errors.append("false impossibly fast overspeed flag")
-    else:
-        for h in ("### Section Analysis", "### Execution & Practice Tip"):
-            if h not in asst:
-                errors.append(f"missing heading {h}")
-
-    lower_asst = asst.lower()
-    for bad in ("slide", "touch sensor", "star note", "touch zone", " ms", "units/ms"):
-        if bad in lower_asst:
-            errors.append(f"forbidden term '{bad}'")
-
-    return errors
+    return validate_strict_grounding(row)
 
 
-def populate_templates(path: Path = DEFAULT_TEMPLATE_PATH, seed: int = 42) -> None:
+def populate_templates(
+    path: Path = DEFAULT_TEMPLATE_PATH,
+    seed: int = 42,
+    overwrite: bool = False,
+) -> None:
     _ = random.Random(seed)
     rows = [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines() if line.strip()]
 
     fc_idx = 0
     sw_idx = 0
+    preserved = 0
+    populated = 0
     all_errors: list[tuple[int, list[str]]] = []
 
     for i, row in enumerate(rows):
@@ -521,33 +501,46 @@ def populate_templates(path: Path = DEFAULT_TEMPLATE_PATH, seed: int = 42) -> No
 
         row["messages"][0]["content"] = SYSTEM_PROMPT
 
-        if row["task_type"] == "full_chart":
-            q = FULL_CHART_QUESTIONS[fc_idx % len(FULL_CHART_QUESTIONS)]
-            fc_idx += 1
-            answer = generate_full_chart_answer(telemetry)
+        has_existing_answer = bool(row["messages"][2].get("content", "").strip())
+        if has_existing_answer and not overwrite:
+            preserved += 1
+            if row["task_type"] == "full_chart":
+                fc_idx += 1
+            else:
+                sw_idx += 1
         else:
-            b = telemetry["bottleneck"]
-            q_tmpl = SINGLE_WINDOW_QUESTIONS[sw_idx % len(SINGLE_WINDOW_QUESTIONS)]
-            sw_idx += 1
-            q = q_tmpl.format(
-                start=b["start_time_s"],
-                end=b["end_time_s"],
-                btype=BTYPE_CASUAL.get(b["type"], "section"),
-            )
-            answer = generate_single_window_answer(telemetry)
+            if row["task_type"] == "full_chart":
+                q = FULL_CHART_QUESTIONS[fc_idx % len(FULL_CHART_QUESTIONS)]
+                fc_idx += 1
+                answer = generate_full_chart_answer(telemetry)
+            else:
+                b = telemetry["bottleneck"]
+                q_tmpl = SINGLE_WINDOW_QUESTIONS[sw_idx % len(SINGLE_WINDOW_QUESTIONS)]
+                sw_idx += 1
+                q = q_tmpl.format(
+                    start=b["start_time_s"],
+                    end=b["end_time_s"],
+                    btype=BTYPE_CASUAL.get(b["type"], "section"),
+                )
+                answer = generate_single_window_answer(telemetry)
 
-        row["messages"][1]["content"] = f"{q}\n\n```json\n{telemetry_json}\n```"
-        row["messages"][2]["content"] = answer
+            row["messages"][1]["content"] = f"{q}\n\n```json\n{telemetry_json}\n```"
+            row["messages"][2]["content"] = answer
+            populated += 1
 
         errs = validate_row(row)
         if errs:
             all_errors.append((i, errs))
 
-    with path.open("w", encoding="utf-8") as fout:
-        for row in rows:
-            fout.write(json.dumps(row, ensure_ascii=False) + "\n")
+    if populated > 0 or overwrite:
+        with path.open("w", encoding="utf-8") as fout:
+            for row in rows:
+                fout.write(json.dumps(row, ensure_ascii=False) + "\n")
 
-    print(f"Populated {len(rows)} rows in {path} ({fc_idx} full_chart, {sw_idx} single_window).")
+    print(
+        f"Checked {len(rows)} rows in {path} ({fc_idx} full_chart, {sw_idx} single_window; "
+        f"populated={populated}, preserved={preserved})."
+    )
     print(f"Validation errors: {len(all_errors)}")
     for idx, errs in all_errors[:5]:
         print(f"  row {idx}: {errs}")
@@ -555,12 +548,17 @@ def populate_templates(path: Path = DEFAULT_TEMPLATE_PATH, seed: int = 42) -> No
 
 def main() -> None:
     parser = argparse.ArgumentParser(
-        description="Convert ms->s, bucket velocities to SpeedTier enum, and populate seed_template.jsonl."
+        description="Convert ms->s, bucket velocities to SpeedTier enum, and populate empty rows in seed_template.jsonl."
     )
     parser.add_argument("-f", "--file", type=Path, default=DEFAULT_TEMPLATE_PATH)
     parser.add_argument("--seed", type=int, default=42)
+    parser.add_argument(
+        "--overwrite",
+        action="store_true",
+        help="Overwrite existing non-empty assistant responses (WARNING: replaces manual gold rewrites).",
+    )
     args = parser.parse_args()
-    populate_templates(args.file, args.seed)
+    populate_templates(args.file, args.seed, overwrite=args.overwrite)
 
 
 if __name__ == "__main__":

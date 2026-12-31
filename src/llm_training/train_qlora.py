@@ -7,8 +7,8 @@ from pathlib import Path
 from typing import Any
 
 DEFAULT_MODEL = "Qwen/Qwen2.5-7B-Instruct"
-DEFAULT_TRAIN = Path("data/llm/train.jsonl")
-DEFAULT_VAL = Path("data/llm/val.jsonl")
+DEFAULT_TRAIN = Path("src/llm_training/distilled_dataset/train.jsonl")
+DEFAULT_VAL = Path("src/llm_training/distilled_dataset/val.jsonl")
 DEFAULT_OUTPUT = Path("models/qwen-maimai-lora-mvp")
 
 LORA_TARGET_MODULES = [
