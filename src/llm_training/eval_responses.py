@@ -16,7 +16,7 @@ _THIS_DIR = Path(__file__).resolve().parent
 if str(_THIS_DIR) not in sys.path:
     sys.path.insert(0, str(_THIS_DIR))
 
-from populate_seed_samples import SpeedTier  # noqa: E402
+from telemetry_format import SpeedTier  # noqa: E402
 
 _TIME_RE = re.compile(r"\b(\d+(?:\.\d+)?)s\b")
 _NPS_RE = re.compile(r"\b(\d+(?:\.\d+)?)\s+notes per second\b", re.IGNORECASE)

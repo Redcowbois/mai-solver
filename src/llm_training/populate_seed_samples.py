@@ -1,68 +1,28 @@
 from __future__ import annotations
 
 import argparse
-from enum import Enum
 import json
 from pathlib import Path
 import random
+import sys
 from typing import Any
 
-DEFAULT_TEMPLATE_PATH = Path("src/llm_training/seed_dataset/seed_template.jsonl")
-DEFAULT_V_MAX = 0.035
+_THIS_DIR = Path(__file__).resolve().parent
+if str(_THIS_DIR) not in sys.path:
+    sys.path.insert(0, str(_THIS_DIR))
 
-SYSTEM_PROMPT = (
-    "You are an expert maimai rhythm-game coach and chart analyst. "
-    "Analyze the provided biomechanical solver telemetry (tap and hold notes only; "
-    "slides and touch zones are excluded by the parser) and give concise, actionable coaching. "
-    "Ground every claim strictly in the provided JSON: only cite timestamps (in seconds), button numbers (1-8), "
-    "hand labels (LEFT, RIGHT, BOTH), speed tiers (very slow, slow, medium, fast, very fast, impossibly fast), "
-    "and metric values that appear in the input. Never invent patterns, lyrics, slides, touch notes, or numbers. "
-    "If peak_speed or a VELOCITY_SPIKE is 'impossibly fast', flag it as an extreme overspeed burst rather than "
-    "assuming the chart is unplayable."
+from telemetry_format import (  # noqa: E402
+    DEFAULT_V_MAX,
+    SYSTEM_PROMPT,
+    SpeedTier,
+    classify_mean_speed,
+    classify_peak_speed,
+    convert_bottleneck as _convert_bottleneck,
+    convert_telemetry as _convert_telemetry,
+    ms_to_s,
 )
 
-
-class SpeedTier(str, Enum):
-    VERY_SLOW = "very slow"
-    SLOW = "slow"
-    MEDIUM = "medium"
-    FAST = "fast"
-    VERY_FAST = "very fast"
-    IMPOSSIBLY_FAST = "impossibly fast"
-
-
-def classify_peak_speed(vel: float, v_max: float = DEFAULT_V_MAX) -> SpeedTier:
-    """Bucket a peak/spike velocity (units/ms) into a human-readable SpeedTier."""
-    if vel > v_max:
-        return SpeedTier.IMPOSSIBLY_FAST
-    if vel >= 0.025:
-        return SpeedTier.VERY_FAST
-    if vel >= 0.015:
-        return SpeedTier.FAST
-    if vel >= 0.008:
-        return SpeedTier.MEDIUM
-    if vel >= 0.004:
-        return SpeedTier.SLOW
-    return SpeedTier.VERY_SLOW
-
-
-def classify_mean_speed(vel: float) -> SpeedTier:
-    """Bucket a chart-wide mean velocity (units/ms) into a human-readable SpeedTier."""
-    if vel >= 0.0040:
-        return SpeedTier.IMPOSSIBLY_FAST
-    if vel >= 0.0028:
-        return SpeedTier.VERY_FAST
-    if vel >= 0.0018:
-        return SpeedTier.FAST
-    if vel >= 0.0010:
-        return SpeedTier.MEDIUM
-    if vel >= 0.0004:
-        return SpeedTier.SLOW
-    return SpeedTier.VERY_SLOW
-
-
-def ms_to_s(val_ms: float) -> float:
-    return round(float(val_ms) / 1000.0, 2)
+DEFAULT_TEMPLATE_PATH = Path("src/llm_training/seed_dataset/seed_template.jsonl")
 
 
 # Casual, natural young-adult variations inspired by user_questions.md
@@ -126,72 +86,6 @@ def _hand_phrase(hand: str) -> str:
     if h == "RIGHT":
         return "your right hand"
     return "both hands"
-
-
-def _convert_bottleneck(b: dict[str, Any], v_max: float = DEFAULT_V_MAX) -> dict[str, Any]:
-    """Convert bottleneck timestamps ms->s and VELOCITY_SPIKE/CROSSOVER_WINDOW severity (idempotent)."""
-    btype = b["type"]
-    start_s = b["start_time_s"] if "start_time_s" in b else ms_to_s(b["start_time_ms"])
-    end_s = b["end_time_s"] if "end_time_s" in b else ms_to_s(b["end_time_ms"])
-
-    raw_sev = b["severity"]
-    if btype == "VELOCITY_SPIKE":
-        sev: Any = raw_sev if isinstance(raw_sev, str) else classify_peak_speed(float(raw_sev), v_max).value
-    elif btype == "CROSSOVER_WINDOW":
-        # Raw severity is duration in ms; if already converted (start_time_s present), keep as seconds.
-        sev = round(float(raw_sev), 2) if "start_time_s" in b else ms_to_s(float(raw_sev))
-    else:
-        sev = raw_sev
-
-    return {
-        "type": btype,
-        "start_time_s": start_s,
-        "end_time_s": end_s,
-        "severity": sev,
-        "note_count": b["note_count"],
-        "hand": b["hand"],
-        "buttons": b["buttons"],
-    }
-
-
-def _convert_telemetry(telemetry: dict[str, Any], task_type: str) -> dict[str, Any]:
-    """Convert telemetry ms->s and velocity numbers->SpeedTier enum (idempotent)."""
-    v_max = float(telemetry.get("v_max", DEFAULT_V_MAX))
-
-    if task_type == "single_window":
-        return {
-            "title": telemetry.get("title", ""),
-            "level": telemetry.get("level", "?"),
-            "bottleneck": _convert_bottleneck(telemetry["bottleneck"], v_max),
-        }
-
-    kin = telemetry["kinematic_data"]
-    mean_speed = kin["mean_speed"] if "mean_speed" in kin else classify_mean_speed(float(kin["mean_velocity"])).value
-    peak_speed = (
-        kin["peak_speed"] if "peak_speed" in kin else classify_peak_speed(float(kin["peak_velocity"]), v_max).value
-    )
-
-    new_kin = {
-        "mean_speed": mean_speed,
-        "peak_speed": peak_speed,
-        "crossover_duration_pct": kin["crossover_duration_pct"],
-        "hand_balance": kin["hand_balance"],
-        "jack_count": kin["jack_count"],
-        "hold_overlap_count": kin["hold_overlap_count"],
-        "peak_rolling_nps": kin["peak_rolling_nps"],
-        "bottlenecks": [_convert_bottleneck(b, v_max) for b in kin.get("bottlenecks", [])],
-    }
-
-    return {
-        "title": telemetry.get("title", ""),
-        "level": telemetry.get("level", "?"),
-        "wholebpm": telemetry.get("wholebpm", ""),
-        "note_group_count": telemetry["note_group_count"],
-        "tap_count": telemetry["tap_count"],
-        "hold_count": telemetry["hold_count"],
-        "is_feasible": telemetry["is_feasible"],
-        "kinematic_data": new_kin,
-    }
 
 
 def _balance_note(balance: float) -> str:

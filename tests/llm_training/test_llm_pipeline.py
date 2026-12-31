@@ -4,6 +4,15 @@ import json
 from pathlib import Path
 import pytest
 
+from llm_training import (
+    SYSTEM_PROMPT,
+    SpeedTier,
+    build_llm_messages,
+    classify_mean_speed,
+    classify_peak_speed,
+    format_telemetry_for_llm,
+    ms_to_s,
+)
 from llm_training.build_seed_template import (
     build_full_chart_telemetry,
     build_single_window_telemetry,
@@ -11,13 +20,8 @@ from llm_training.build_seed_template import (
 from llm_training.distill_teacher import split_dataset_option_a
 from llm_training.eval_responses import evaluate_dataset, evaluate_row
 from llm_training.populate_seed_samples import (
-    SYSTEM_PROMPT,
-    SpeedTier,
     _convert_bottleneck,
     _convert_telemetry,
-    classify_mean_speed,
-    classify_peak_speed,
-    ms_to_s,
 )
 
 
@@ -257,6 +261,27 @@ class TestSpeedTierAndTelemetryConversion:
         converted = _convert_bottleneck(raw_b)
         assert converted["severity"] == 1.25
         assert _convert_bottleneck(converted) == converted
+
+    def test_format_telemetry_for_llm_and_build_messages(self):
+        raw_rec = _sample_raw_record()
+
+        fc = format_telemetry_for_llm(raw_rec, task_type="full_chart")
+        assert fc["kinematic_data"]["peak_speed"] == "impossibly fast"
+        assert fc["kinematic_data"]["bottlenecks"][0]["start_time_s"] == 45.12
+
+        sw = format_telemetry_for_llm(raw_rec, task_type="single_window", bottleneck_index=2)
+        assert sw["bottleneck"]["type"] == "CROSSOVER_WINDOW"
+        assert sw["bottleneck"]["severity"] == 1.25
+
+        msgs = build_llm_messages(raw_rec, "Break down this chart.")
+        assert len(msgs) == 2
+        assert msgs[0] == {"role": "system", "content": SYSTEM_PROMPT}
+        assert msgs[1]["role"] == "user"
+        assert "Break down this chart." in msgs[1]["content"]
+        assert '"peak_speed": "impossibly fast"' in msgs[1]["content"]
+
+        with pytest.raises(IndexError):
+            format_telemetry_for_llm(raw_rec, task_type="single_window", bottleneck_index=99)
 
 
 class TestEvalResponses:

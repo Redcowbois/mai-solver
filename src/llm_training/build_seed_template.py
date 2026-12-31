@@ -10,56 +10,16 @@ _THIS_DIR = Path(__file__).resolve().parent
 if str(_THIS_DIR) not in sys.path:
     sys.path.insert(0, str(_THIS_DIR))
 
-from populate_seed_samples import DEFAULT_V_MAX, SYSTEM_PROMPT  # noqa: E402
+from telemetry_format import (  # noqa: E402
+    BOTTLENECK_CYCLE,
+    DEFAULT_V_MAX,
+    SYSTEM_PROMPT,
+    build_full_chart_telemetry,
+    build_single_window_telemetry,
+)
 
 DEFAULT_IN_JSONL = Path("src/llm_training/seed_dataset/seed_charts.jsonl")
 DEFAULT_OUT_JSONL = Path("src/llm_training/seed_dataset/seed_template.jsonl")
-
-BOTTLENECK_CYCLE = ("VELOCITY_SPIKE", "NPS_BURST", "CROSSOVER_WINDOW", "JACK_CLUSTER")
-
-
-def build_full_chart_telemetry(rec: dict[str, Any], v_max: float = DEFAULT_V_MAX) -> dict[str, Any]:
-    """Strip internal/meta fields and return the clean full_chart telemetry payload per schema.md."""
-    kin = rec["kinematic_data"]
-    return {
-        "title": rec.get("title", ""),
-        "level": rec.get("level"),
-        "wholebpm": rec.get("wholebpm", ""),
-        "note_group_count": rec["note_group_count"],
-        "tap_count": rec["tap_count"],
-        "hold_count": rec["hold_count"],
-        "is_feasible": rec["is_feasible"],
-        "v_max": v_max,
-        "kinematic_data": {
-            "mean_velocity": kin["mean_velocity"],
-            "peak_velocity": kin["peak_velocity"],
-            "crossover_duration_pct": kin["crossover_duration_pct"],
-            "hand_balance": kin["hand_balance"],
-            "jack_count": kin["jack_count"],
-            "hold_overlap_count": kin["hold_overlap_count"],
-            "peak_rolling_nps": kin["peak_rolling_nps"],
-            "bottlenecks": kin.get("bottlenecks", []),
-        },
-    }
-
-
-def build_single_window_telemetry(
-    rec: dict[str, Any],
-    preferred_type: str,
-    v_max: float = DEFAULT_V_MAX,
-) -> dict[str, Any] | None:
-    """Strip internal fields and extract one bottleneck window per schema.md."""
-    bottlenecks = rec["kinematic_data"].get("bottlenecks", [])
-    if not bottlenecks:
-        return None
-
-    chosen = next((b for b in bottlenecks if b["type"] == preferred_type), bottlenecks[0])
-    return {
-        "title": rec.get("title", ""),
-        "level": rec.get("level"),
-        "v_max": v_max,
-        "bottleneck": chosen,
-    }
 
 
 def build_seed_templates(

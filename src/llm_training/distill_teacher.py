@@ -19,16 +19,14 @@ _THIS_DIR = Path(__file__).resolve().parent
 if str(_THIS_DIR) not in sys.path:
     sys.path.insert(0, str(_THIS_DIR))
 
-from build_seed_template import (  # noqa: E402
+from eval_responses import validate_strict_grounding  # noqa: E402
+from telemetry_format import (  # noqa: E402
     BOTTLENECK_CYCLE,
     DEFAULT_V_MAX,
+    SYSTEM_PROMPT,
     build_full_chart_telemetry,
     build_single_window_telemetry,
-)
-from eval_responses import validate_strict_grounding  # noqa: E402
-from populate_seed_samples import (  # noqa: E402
-    SYSTEM_PROMPT,
-    _convert_telemetry,
+    convert_telemetry as _convert_telemetry,
 )
 
 DEFAULT_SOLVED_JSONL = Path("data/processed/solved_all_dedup.jsonl")
