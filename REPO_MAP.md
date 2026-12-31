@@ -1,11 +1,11 @@
 # Repository Map: `mai-solver`
 
 **Last Updated:** 2026-12-31
-**Last Commit:** `cf9e6d8`
+**Last Commit:** `e8e426d`
 
 ## High-Level Architecture
 
-`mai-solver` is a hybrid Python and C++17 hand-placement solver for the arcade rhythm game *maimai*. The Python parser (`src/parser/`) ingests `.simai` chart files, maps perimeter buttons (`1–8`) to normalized unit-circle coordinates, and builds chronological `TimedNoteGroup` objects backed by C++ types. The C++17 solver engine (`src/hand_solver/`) runs a beam-pruned Viterbi search with normalized biomechanical cost terms, soft `v_max` overspeed penalties, and local bottleneck diagnostics, exposed to Python via `pybind11` (`mai_solver`). `src/main.py` provides a single-chart JSON CLI, `src/extractor/` downloads and batch-solves deduplicated corpora into JSONL/Parquet, `src/optimizer/` calibrates cost weights with `differential_evolution` and Group K-Fold CV, `src/llm_training/` builds seed datasets and runs Option A teacher-model distillation for Qwen LoRA coaching fine-tuning, and `tests/` covers all subsystems with `pytest`.
+`mai-solver` is a hybrid Python and C++17 hand-placement solver for the arcade rhythm game *maimai*. The Python parser (`src/parser/`) ingests `.simai` chart files, maps perimeter buttons (`1–8`) to normalized unit-circle coordinates, and builds chronological `TimedNoteGroup` objects backed by C++ types. The C++17 solver engine (`src/hand_solver/`) runs a beam-pruned Viterbi search with normalized biomechanical cost terms, soft `v_max` overspeed penalties, and local bottleneck diagnostics, exposed to Python via `pybind11` (`mai_solver`). `src/cli.py` provides a single-chart JSON CLI, `src/extractor/` downloads and batch-solves deduplicated corpora into JSONL/Parquet, `src/optimizer/` calibrates cost weights with `differential_evolution` and Group K-Fold CV, `src/llm_training/` builds seed datasets, runs Option A teacher-model distillation, and fine-tunes/evaluates Qwen QLoRA coaching models, and `tests/` covers all subsystems with `pytest`.
 
 ## Directory Tree
 
@@ -20,8 +20,11 @@ mai-solver/
 ├── README.md
 ├── REPO_MAP.md
 ├── uv.lock
+├── docs/
+│   └── simai_format_explainer.txt
 ├── src/
-│   ├── main.py
+│   ├── __init__.py
+│   ├── cli.py
 │   ├── extractor/
 │   │   ├── __init__.py
 │   │   ├── batch_solve.py
@@ -34,6 +37,7 @@ mai-solver/
 │   │   ├── solver.cpp
 │   │   └── solver.hpp
 │   ├── llm_training/
+│   │   ├── __init__.py
 │   │   ├── build_seed_template.py
 │   │   ├── distill_teacher.py
 │   │   ├── eval_responses.py
@@ -42,6 +46,7 @@ mai-solver/
 │   │   ├── run_qwen_eval.py
 │   │   ├── schema.md
 │   │   ├── select_seed_charts.py
+│   │   ├── telemetry_format.py
 │   │   ├── train_qlora.py
 │   │   ├── user_questions.md
 │   │   ├── distilled_dataset/
@@ -59,20 +64,21 @@ mai-solver/
 │   ├── optimizer/
 │   │   ├── __init__.py
 │   │   ├── cost_weights_optimize.py
-│   │   ├── evaluate_patterns.py
-│   │   └── temp_TODO.txt
+│   │   └── evaluate_patterns.py
 │   └── parser/
+│       ├── __init__.py
 │       ├── geometry_transformation.py
-│       ├── simai_parser.py
-│       ├── simar_format_explainer.txt
-│       └── tokens.py
+│       └── simai_parser.py
 └── tests/
     ├── __init__.py
     ├── hand_solver/
-        ├── __init__.py
-        ├── test_penalties.py
-        ├── test_solver.py
-        └── test_trellis_expansion.py
+    │   ├── __init__.py
+    │   ├── test_penalties.py
+    │   ├── test_solver.py
+    │   └── test_trellis_expansion.py
+    ├── llm_training/
+    │   ├── __init__.py
+    │   └── test_llm_pipeline.py
     └── parser/
         ├── __init__.py
         ├── test_parser.py
@@ -92,14 +98,21 @@ mai-solver/
 | `README.md` | One-line repository description. | — |
 | `REPO_MAP.md` | Structured repository file index and architecture summary. | — |
 | `pyproject.toml` | Project metadata (`requires-python = ">=3.12"`), runtime deps (`pybind11`, `scipy`), dev deps (`commitizen`, `pytest`), and build backend config. | Build backend: `scikit_build_core.build` |
-| `pytest.ini` | Pytest configuration setting `pythonpath = src/parser src` and `testpaths`. | Test roots: `tests`, `tests/hand_solver`, `tests/parser` |
+| `pytest.ini` | Pytest configuration setting `pythonpath = src` and `testpaths = tests`. | Test root: `tests` |
 | `uv.lock` | Locked dependency graph for `uv`. | — |
+
+### `docs/` (Documentation)
+
+| Path | Role / Summary | Key Exports / Entry Points |
+| :--- | :--- | :--- |
+| `docs/simai_format_explainer.txt` | Reference grammar and format guide for `.simai` / `maidata.txt` files. | — |
 
 ### `src/` (Top-Level)
 
 | Path | Role / Summary | Key Exports / Entry Points |
 | :--- | :--- | :--- |
-| `src/main.py` | CLI and Python helper that parses a `.simai` file, runs the solver, and outputs structured JSON (5-decimal velocities, 2-decimal metrics). | `solve_simai_file`, `serialize_config`, `serialize_bottleneck`, `serialize_kinematics`, `serialize_placement`, `build_arg_parser`, `main` |
+| `src/__init__.py` | Package marker for `src`. | — |
+| `src/cli.py` | CLI and Python helper that parses a `.simai` file, runs the solver, and outputs structured JSON (5-decimal velocities, 2-decimal metrics). | `solve_simai_file`, `serialize_config`, `serialize_bottleneck`, `serialize_kinematics`, `serialize_placement`, `build_arg_parser`, `main` |
 
 ### `src/extractor/` (Corpus Download & Batch Solving)
 
@@ -125,13 +138,15 @@ mai-solver/
 | Path | Role / Summary | Key Exports / Entry Points |
 | :--- | :--- | :--- |
 | `src/llm_training/README.md` | End-to-end guide for the dataset-to-fine-tuned-Qwen coaching pipeline and MVP eval results. | — |
-| `src/llm_training/build_seed_template.py` | Strips internal fields from `seed_charts.jsonl` into `full_chart`/`single_window` templates (refuses overwrite by default). | `build_full_chart_telemetry`, `build_single_window_telemetry`, `build_seed_templates`, `main` |
+| `src/llm_training/__init__.py` | Public package exports for LLM telemetry formatting and chat message construction. | `SYSTEM_PROMPT`, `SpeedTier`, `format_telemetry_for_llm`, `build_llm_messages` |
+| `src/llm_training/build_seed_template.py` | Strips internal fields from `seed_charts.jsonl` into `full_chart`/`single_window` templates (refuses overwrite by default). | `build_seed_templates`, `main` |
 | `src/llm_training/distill_teacher.py` | Option A teacher-model distillation pipeline (stratified sampling, rotating few-shot + 6 tones, grounding gate, resume, song-level split). | `parse_level_float`, `difficulty_bucket`, `load_questions`, `load_seed_rows`, `load_candidate_charts`, `sample_distillation_tasks`, `build_teacher_messages`, `call_openai_compatible_chat`, `split_dataset_option_a`, `print_diversity_audit`, `main` |
 | `src/llm_training/eval_responses.py` | Standalone evaluator scoring format compliance, timestamp/button/metric grounding, and hallucinations. | `evaluate_row`, `validate_strict_grounding`, `evaluate_dataset`, `print_eval_report`, `run_endpoint_inference`, `main` |
-| `src/llm_training/populate_seed_samples.py` | Converts telemetry `ms -> s`, defines `SpeedTier` + `SYSTEM_PROMPT`, populates empty seed rows while preserving manual rewrites. | `SpeedTier`, `classify_peak_speed`, `classify_mean_speed`, `ms_to_s`, `generate_full_chart_answer`, `generate_single_window_answer`, `validate_row`, `populate_templates`, `main` |
+| `src/llm_training/populate_seed_samples.py` | Populates empty seed template rows while preserving manual rewrites and delegating validation to `eval_responses.py`. | `generate_full_chart_answer`, `generate_single_window_answer`, `validate_row`, `populate_templates`, `main` |
 | `src/llm_training/run_qwen_eval.py` | Batched Hugging Face inference + evaluation runner for base Qwen or LoRA-adapted checkpoints. | `generate_predictions`, `main` |
 | `src/llm_training/schema.md` | Active v2 instruction-tuning chat schema (`start_time_s`, `SpeedTier`, `SYSTEM_PROMPT`, and validation rules). | — |
 | `src/llm_training/select_seed_charts.py` | Selects 50 diverse unique-song charts across difficulty levels and bottleneck types from `solved_all_dedup.jsonl`. | `parse_numeric_level`, `bottleneck_types`, `select_seed_charts`, `main` |
+| `src/llm_training/telemetry_format.py` | Shared v2 telemetry normalizer (`ms -> s`, `SpeedTier` bucketing, `SYSTEM_PROMPT`) and API-ready `format_telemetry_for_llm` / `build_llm_messages` helpers. | `SpeedTier`, `classify_peak_speed`, `classify_mean_speed`, `ms_to_s`, `convert_bottleneck`, `convert_telemetry`, `build_full_chart_telemetry`, `build_single_window_telemetry`, `format_telemetry_for_llm`, `build_llm_messages` |
 | `src/llm_training/train_qlora.py` | 4-bit NF4 QLoRA fine-tuning script with explicit assistant-only loss masking and best-val checkpoint saving. | `PadCollator`, `main` |
 | `src/llm_training/user_questions.md` | 52 varied user prompt templates grouped under `Full Chart Questions` and `Single Window Questions`. | — |
 | `src/llm_training/distilled_dataset/distilled_raw.jsonl` | Validated multi-teacher distilled coaching responses (`497` rows) before Option A split. | — |
@@ -151,16 +166,14 @@ mai-solver/
 | `src/optimizer/__init__.py` | Package marker for `src/optimizer`. | — |
 | `src/optimizer/cost_weights_optimize.py` | `differential_evolution` weight optimizer with `float32` quantization and Leave-One-Family-Out Group K-Fold CV. | `PARAM_BOUNDS`, `OptimizationResult`, `make_config`, `objective_loss`, `fit_weights`, `group_kfold_cv`, `main` |
 | `src/optimizer/evaluate_patterns.py` | Canonical pattern suite (jacks with short lead-ins, trills, spins, streams, jumps, anchored crossovers), mirroring, and accuracy scoring. | `BUTTON_POS`, `EvalCase`, `build_eval_suite`, `evaluate_config`, `__main__` |
-| `src/optimizer/temp_TODO.txt` | Scratch list of canonical patterns for weight tuning. | — |
 
 ### `src/parser/` (Chart Ingestion & Geometry)
 
 | Path | Role / Summary | Key Exports / Entry Points |
 | :--- | :--- | :--- |
+| `src/parser/__init__.py` | Package exports for `simai_parser` and `geometry_transformation`. | `parse_chart`, `parse_maidata_file`, `write_processed_chart`, `PRECOMPUTED_PERIMETER_CANDIDATES` |
 | `src/parser/geometry_transformation.py` | Unit-circle polar-to-Cartesian coordinate mapping for buttons (`1–8`) and touch sensor radii. | `NotePosition`, `RADII`, `BUTTON_ANGLES`, `_calculate_theta_pos`, `PRECOMPUTED_PERIMETER_CANDIDATES` |
 | `src/parser/simai_parser.py` | Parses `maidata.txt` headers and `.simai` chart strings into chronological `TimedNoteGroup` lists with directive/EOF validation. | `parse_maidata_file`, `parse_chart`, `_NOTE_RE`, `_parse_hold_duration_ms`, `write_processed_chart` |
-| `src/parser/simar_format_explainer.txt` | Reference grammar and format guide for `.simai` / `maidata.txt` files. | — |
-| `src/parser/tokens.py` | Deprecated shim forwarding `NoteEvent`, `NoteType`, and `TimedNoteGroup` from `mai_solver.chart_objects`. | `NoteEvent`, `NoteType`, `TimedNoteGroup` |
 
 ### `tests/` (Pytest Suites)
 
@@ -171,6 +184,8 @@ mai-solver/
 | `tests/hand_solver/test_penalties.py` | Unit tests for `crossover_penalty`, `jack_penalty`, `side_penalty`, soft `v_max` in `transition_cost`, and `compute_total_cost`. | `TestCrossoverPenalty`, `TestJackPenalty`, `TestTransitionCost`, `TestSidePenalty`, `TestComputeTotalCost` |
 | `tests/hand_solver/test_solver.py` | Integration tests for `solver()`, `compute_kinematics()`, `extract_bottlenecks()`, holds, chords, edge cases, and canonical patterns. | `TestSolverBasics`, `TestSolverSingleNotes`, `TestSolverChords`, `TestSolverHolds`, `TestSolverFeasibility`, `TestComputeKinematics`, `TestComplexPatterns`, `TestCanonicalPatterns`, `TestBottleneckDiagnostics` |
 | `tests/hand_solver/test_trellis_expansion.py` | Unit tests for single-note, chord, hold, lock, and soft `v_max` behavior in `expand_trellis`. | `TestTrellisExpansionSingleNote`, `TestTrellisExpansionDoubleNote`, `TestTrellisExpansionPruning`, `TestTrellisExpansionEdgeCases` |
+| `tests/llm_training/__init__.py` | Package marker for `tests/llm_training`. | — |
+| `tests/llm_training/test_llm_pipeline.py` | Unit tests for `SpeedTier`, `ms -> s` conversion, `format_telemetry_for_llm`, `build_llm_messages`, `eval_responses`, and Option A song-level split. | `TestSpeedTierAndTelemetryConversion`, `TestEvalResponses`, `TestOptionASplit` |
 | `tests/parser/__init__.py` | Package marker for `tests/parser`. | — |
 | `tests/parser/test_parser.py` | Unit tests for `parse_maidata_file`, `parse_chart` (including EOF/malformed directives), `write_processed_chart`, and geometry helpers. | `TestMaidataFileParsing`, `TestChartParsing`, `TestWriteProcessedChart`, `TestGeometryTransformation` |
 | `tests/parser/test_tokenizer.py` | Parametrized tests for `_NOTE_RE` note fragment matching and hold duration math. | `TestNoteRegex`, `TestHoldDurationCalculation` |
